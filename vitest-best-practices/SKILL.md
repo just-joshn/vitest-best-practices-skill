@@ -1,193 +1,130 @@
 ---
 name: vitest-best-practices
-description: Use for any Vitest task where the user states a goal, such as writing tests, fixing failing or flaky tests, mocking, configuring Vitest (environments, projects, setup files, coverage, reporters, CI), speeding up a slow suite, Browser Mode and component tests, or migrating from Jest, Mocha, or an older Vitest. Runs a disciplined workflow that selects a playbook, investigates, makes a small change, verifies it against the acceptance checks, and returns evidence. All Vitest guidance comes from the official Vitest documentation.
+description: Writes, reviews, and debugs Vitest tests. Use for Vitest or Vite test projects, including unit, integration, API, component, and Browser Mode tests; flaky failures, assertions, fixtures, mocks, fake timers, HTTP, GraphQL, WebSockets, and test data; localization, responsive layouts, screenshots, and accessibility; config, pools, projects, tags, coverage, reporters, CI, sharding, and performance; type tests, snapshots, Vitest UI, custom runners, and migration from Jest, Mocha, or older Vitest. Use when deciding which browser flows need a dedicated E2E runner.
 license: MIT
 metadata:
-  version: "2.0"
-  vitest-docs-ref: "v5.1.1"
-  vitest-docs-commit: "161e25f663a838f6a30890f8a6827ff83ff1b3c7"
+  version: "3.0"
+  vitest-docs-ref: "v5.1.2"
 ---
 
-# Vitest Best Practices
+# Vitest best practices
 
-The user supplies the desired result and the constraints. You take responsibility for organizing the engineering work that reaches it. For every task, establish the goal, select a playbook, apply the principles below, delegate according to the playbook, verify the outcome, and report the evidence.
+Inspect the package version, test scripts, Vitest or Vite config, and nearby tests before choosing an environment or API. Preserve the project's working conventions. These references follow Vitest 5.1.2. If the project uses another major version, use its official docs and the [upgrade guide](references/migration/migrating-vitest.md) for affected APIs. Upgrade only when requested.
 
-This skill is opinionated. Follow its principles, defaults, and rejections. Do not substitute your own preferred approach.
+Read the first reference for the activity you are doing. Open the other links when they answer a question the first guide leaves open. Use the [official documentation index](references/api/official-docs.md) for exact signatures, every configuration option, and less common integration points.
 
-## Source of truth
+## Activity-based reference guide
 
-- The files in references/ are verbatim excerpts of the official Vitest documentation (v5.1.1). They are the only source of truth for how Vitest behaves.
-- Every Vitest step in a playbook cites a reference file with a verbatim quote. Read the cited reference before you act on a step.
-- When the references do not cover something, say that the official Vitest docs do not cover it. Do not fill the gap from memory.
-- Check the project's installed Vitest version in step 2. The references describe v5.1.1. If the project runs another version, say so in the report. Use the [migrate](playbooks/migrate.md) playbook only when the goal is to move to this Vitest version or from Jest or Mocha.
+### Writing new tests
 
-## Principles
-
-These apply at every step. They are process judgments and state no Vitest fact.
-
-1. Evidence before edits. Reproduce the failure or measure the slowness before you change anything.
-2. One named cause before a fix. If the evidence names no cause, the result is inconclusive.
-3. The smallest change that meets the acceptance checks. One concern per change.
-4. Prove the change matters. The check fails without the change and passes with it.
-5. The project's existing conventions win over new ones.
-6. Separate what you observed from what you inferred, and label inferences.
-7. Vitest facts come only from references/. Process judgments come from this skill.
-
-## Preferences and defaults
-
-These are process judgments and state no Vitest fact.
-
-- When a playbook offers alternatives, choose in this order: the one that matches the project's existing setup, then the one the cited docs recommend, then the first one listed. Say why when you choose a later one.
-- Change one setting at a time when you measure its effect.
-- Run a single test or file while investigating. Run the whole suite before you report.
-- The endpoint is Handoff by default. Lessons go in the report by default.
-
-## Reject
-
-These are process judgments. The only Vitest fact here is cited.
-
-- Making a failing or flaky test pass by adding retries, adding a fixed wait, skipping it, or deleting it, when no cause has been named. Use retries or skips only when the user's constraints ask for them, and report them.
-- Weakening or removing an assertion so a test passes.
-- Updating snapshots without reviewing the diff, because [debugging](references/debugging/debugging.md "Review the diff to confirm the changes are correct, then update the snapshots by pressing `u` in watch mode or running `vitest -u`.").
-- Reporting a substitute check, a partial run, or a self-report as an acceptance check.
-- Guidance about Vitest drawn from memory instead of references/.
-- Unrelated edits in the same change.
-- Bypassing a shipping gate, even with permissions that allow it.
-
-## Workflow
-
-```mermaid
-flowchart TD
-  A["Goal, constraints, and acceptance checks"] --> B["Choose playbook; investigate and design"]
-  B --> C["Implement and clean"]
-  C --> D["Verify actual behavior"]
-  D --> E{"Evidence"}
-  E -->|Correctable failure| B
-  E -->|Verified| F{"Authorized endpoint"}
-  E -->|Blocked or inconclusive| R["Report limits and remaining work"]
-  F -->|Handoff| G["Deliver artifact and evidence"]
-  F -->|Merge| H["Meet independent shipping gates"]
-  H --> I["Merge and confirm actual state"]
-  H -->|Gate cannot be met| R
-```
-
-### 1. Goal, constraints, and acceptance checks
-
-- Restate the goal, the constraints, and the acceptance checks in one line each.
-- An acceptance check must be observable, such as a command and the result it should produce.
-- The acceptance checks are the user's checks plus the items the playbook's Acceptance evidence section names.
-- If the user gave no acceptance check, derive the most observable one from the goal and constraints, state it at the top of your work, and proceed. Ask the user only when no observable check can be derived.
-- Record the authorized endpoint now. It is Merge only when the user's request explicitly authorizes merging. Otherwise it is Handoff.
-- Then go to step 2.
-
-### 2. Choose playbook; investigate and design
-
-| Playbook | Use when |
+| Activity | Read |
 | --- | --- |
-| [write-tests](playbooks/write-tests.md) | A behavior needs new or better tests |
-| [fix-failing-test](playbooks/fix-failing-test.md) | A test fails every time and should pass |
-| [fix-flaky-test](playbooks/fix-flaky-test.md) | A test passes on some runs and fails on others |
-| [mocking](playbooks/mocking.md) | A dependency must be replaced or observed in tests |
-| [configure](playbooks/configure.md) | Config, environments, projects, setup files, coverage, reporters, CI, watch mode |
-| [performance](playbooks/performance.md) | The suite or a test is too slow |
-| [browser-and-components](playbooks/browser-and-components.md) | Browser Mode, component tests, visual or accessibility checks |
-| [migrate](playbooks/migrate.md) | Moving from Jest, Mocha, or an older Vitest |
+| Set up a first test, unit test, or integration test | [Getting started](references/core/getting-started.md), [Suite structure](references/core/test-suite-structure.md), [Assertions and waiting](references/core/assertions-waiting.md) |
+| Set up data, hooks, or reusable fixtures | [Test data](references/core/test-data.md), [Fixtures and hooks](references/core/fixtures-hooks.md), [Database isolation](references/testing-patterns/database-testing.md), [Cancellable resources](references/testing-patterns/cancellable-resources.md) |
+| Test a mounted component or a real DOM interaction | [Component testing](references/testing-patterns/component-testing.md), [Browser Mode](references/browser-mode/browser-mode.md), [Locators](references/browser-mode/locators.md), [Browser assertions](references/browser-mode/assertions.md) |
+| Test a REST API, GraphQL operation, or external adapter | [API tests](references/testing-patterns/api-testing.md), [GraphQL](references/testing-patterns/graphql-testing.md), [Network mocking](references/mocking/network-mocking.md) |
+| Compare values, types, screenshots, or accessibility structure | [Snapshots](references/testing-patterns/snapshot-testing.md), [Type testing](references/testing-patterns/type-testing.md), [Visual regression](references/testing-patterns/visual-regression.md), [Accessibility](references/testing-patterns/accessibility.md) |
+| Test forms, keyboard input, or drag and drop | [Forms](references/testing-patterns/forms-validation.md), [Drag and drop](references/testing-patterns/drag-drop.md), [Browser input](references/browser-mode/interactivity.md) |
+| Test file input, filesystem access, download state, or progress | [File operations](references/testing-patterns/file-operations.md), [Uploads and downloads](references/testing-patterns/file-upload-download.md), [Filesystem mocking](references/mocking/file-system.md) |
+| Test canvas, locale, RTL, or time zones | [Canvas and WebGL](references/testing-patterns/canvas-webgl.md), [Internationalization](references/testing-patterns/i18n.md), [Clock mocking](references/mocking/clock-mocking.md) |
+| Add annotations, tags, or in-source tests | [Annotations](references/core/annotations.md), [Tags and filtering](references/core/test-tags.md), [In-source tests](references/testing-patterns/in-source-testing.md) |
 
-- Pick the one playbook whose "When to use" matches the acceptance checks. Name any second playbook you will borrow steps from.
-- Break ties this way:
-  - A test that fails on every run goes to fix-failing-test, even if it is also slow.
-  - A test that fails only on some runs goes to fix-flaky-test.
-  - A suite that passes but is too slow goes to performance, even if the change is a config change.
-  - A failure in a browser test goes to fix-failing-test or fix-flaky-test, borrowing setup steps from browser-and-components.
-- If no playbook fits, say so. Run the rest of this workflow without a playbook, with the references as the only source of Vitest facts.
-- Investigate. Read the Vitest config, the installed Vitest version, and the tests near the code in question. Run the playbook's investigation steps, delegating the work its Delegate step names. Record each command and the part of its output that matters.
-- Design. Name the one cause the evidence supports, then design the smallest change that meets the acceptance checks within the constraints. Follow the playbook's design steps and cite the docs for each Vitest choice.
-- If the goal asks only for an explanation or a plan, that document is the artifact. Design it here, and write it in step 3 with a citation for every Vitest claim.
-- On a return from step 5, start from what the failed verification showed.
-- Then go to step 3.
+### Mobile and responsive testing
 
-### 3. Implement and clean
-
-- Implement the design. Do not change unrelated tests, config, or code.
-- Clean before you verify. Remove debug output, temporary files, focused or skipped tests you added while investigating, and diagnostic code.
-- The diff contains only the change the design calls for.
-- Then go to step 4.
-
-### 4. Verify actual behavior
-
-- Run the acceptance checks themselves, not a substitute for them.
-- Run the playbook's verification steps, with the independent rerun from the Delegation section.
-- Try to disprove the result. For a fix, show the check fails without the change and passes with it.
-- Then go to step 5.
-
-### 5. Evidence
-
-Give every acceptance check exactly one status:
-
-| Status | Meaning |
+| Activity | Read |
 | --- | --- |
-| Passed | You ran the check and its output shows success |
-| Failed | You ran the check and its output shows failure |
-| Inconclusive | The check did not run, could not run, or its output does not decide the question |
+| Test viewport changes, responsive controls, or provider-specific touch | [Mobile and responsive testing](references/browser-mode/mobile-testing.md), [Browser input](references/browser-mode/interactivity.md), [Browser setups](references/browser-mode/multiple-setups.md) |
 
-Then take exactly one exit:
+### Real-time and browser APIs
 
-| Exit | When | Next |
-| --- | --- | --- |
-| Verified | Every acceptance check Passed | Step 6 |
-| Correctable failure | A check Failed, and the evidence points to a change you can make within the constraints | Step 2 |
-| Blocked or inconclusive | A check is Inconclusive, or fixing a failure needs something outside the constraints or this environment | Step 10 |
+| Activity | Read |
+| --- | --- |
+| Test WebSockets, real-time events, or reconnection | [WebSockets](references/browser-apis/websockets.md), [Network mocking](references/mocking/network-mocking.md) |
+| Test geolocation, permissions, clipboard, camera, or microphone | [Browser APIs](references/browser-apis/browser-apis.md), [Globals](references/mocking/globals.md), [Provider commands](references/browser-mode/context-commands.md) |
+| Test iframes or decide whether a service worker needs an E2E test | [Iframes](references/browser-apis/iframes.md), [Service workers](references/browser-apis/service-workers.md) |
+| Test a popup, several tabs, or an OAuth redirect | [Multiple contexts](references/advanced/multi-context.md), [Third-party services](references/advanced/third-party.md) |
+| Test application code shared with Electron or a browser extension | [Electron](references/testing-patterns/electron.md), [Browser extensions](references/testing-patterns/browser-extensions.md) |
 
-- Never report Inconclusive as Passed.
-- If another round would repeat a change that already failed, the failure is not correctable. Take the Blocked or inconclusive exit.
+### Debugging and troubleshooting
 
-### 6. Authorized endpoint
+| Activity | Read |
+| --- | --- |
+| Debug a consistent failure, import error, or hang | [Debugging](references/debugging/debugging.md), [Common errors](references/debugging/common-errors.md), [Run lifecycle](references/core/lifecycle.md) |
+| Reproduce a flaky, order-dependent, or CI-only failure | [Flaky tests](references/debugging/flaky-tests.md), [Fixtures and hooks](references/core/fixtures-hooks.md), [Parallelism and sharding](references/infrastructure-ci-cd/parallel-sharding.md) |
+| Fix a locator, timeout, unexpected console message, or browser exception | [Locators](references/browser-mode/locators.md), [Assertions and waiting](references/core/assertions-waiting.md), [Console errors](references/debugging/console-errors.md) |
+| Inspect with a debugger, trace, UI, or IDE | [Debugging](references/debugging/debugging.md), [Browser traces](references/browser-mode/traces.md), [Vitest UI](references/debugging/vitest-ui.md), [IDE integration](references/core/ide.md) |
 
-- Use the endpoint recorded in step 1. Handoff goes to step 7. Merge goes to step 8.
+### Error and edge case testing
 
-### 7. Deliver artifact and evidence
+| Activity | Read |
+| --- | --- |
+| Cover error boundaries, loading states, rejected requests, or offline fallbacks | [Error testing](references/debugging/error-testing.md), [Advanced network scenarios](references/advanced/network-advanced.md), [Service workers](references/browser-apis/service-workers.md) |
+| Cover invalid input or defensive authorization behavior | [Forms](references/testing-patterns/forms-validation.md), [Security boundaries](references/testing-patterns/security-testing.md) |
 
-- Deliver the artifact for review. If the user authorized a commit or a pull request, deliver it that way. Otherwise leave it uncommitted.
-- Report in this order:
-  1. Goal, constraints, and acceptance checks
-  2. Playbook used
-  3. The artifact, as a short summary and the diff or document
-  4. Each acceptance check with its status, command, and output
-  5. The docs cited for each Vitest choice
-  6. Lessons, if any
+### Multi-user and collaboration testing
 
-### 8. Meet independent shipping gates
+| Activity | Read |
+| --- | --- |
+| Test roles, independent sessions, simultaneous actions, or shared state | [Multi-user tests](references/advanced/multi-user.md), [Multiple contexts](references/advanced/multi-context.md), [WebSockets](references/browser-apis/websockets.md) |
 
-- Shipping gates are the checks you do not control, such as required CI, required reviews, required commit signatures, and branch protection.
-- Meet each gate through its normal route. Never bypass a gate, even with permissions that allow it.
-- After each review change, rerun the acceptance checks and update the evidence. If a rerun does not pass, the gate cannot be met.
-- If a gate cannot be met within the constraints, go to step 10.
-- When every gate is met, go to step 9.
+### Architecture decisions
 
-### 9. Merge and confirm actual state
+| Activity | Read |
+| --- | --- |
+| Pick Node, a simulated DOM, Browser Mode, or E2E | [Test architecture](references/architecture/test-architecture.md), [Browser Mode](references/browser-mode/browser-mode.md) |
+| Choose fixture, UI helper, or direct test | [Page objects and fixtures](references/architecture/pom-vs-fixtures.md), [Page objects](references/core/page-object-model.md), [Fixtures and hooks](references/core/fixtures-hooks.md) |
+| Choose a real integration or substitute a dependency | [When to mock](references/architecture/when-to-mock.md), [Mocking overview](references/mocking/mocking.md) |
 
-- Merge through the repository's normal route.
-- Confirm the actual state. The target branch contains the change, and the acceptance checks pass on it.
-- Report the step 7 items, plus the merge and the confirmation output.
+### Framework-specific testing
 
-### 10. Report limits and remaining work
+| Activity | Read |
+| --- | --- |
+| React or Next.js | [React](references/frameworks/react.md), [Next.js](references/frameworks/nextjs.md) |
+| Vue or Nuxt | [Vue](references/frameworks/vue.md) |
+| Svelte or SvelteKit | [Svelte](references/frameworks/svelte.md) |
+| Angular | [Angular](references/frameworks/angular.md) |
 
-- Report what was verified and what was not.
-- Name each limit: the gate that could not be met, the check that could not run, or the output that did not decide the question.
-- Name the exact missing proof and how the user can obtain it.
-- List the remaining work in order.
-- Include the step 7 report items that apply.
+### Refactoring and maintenance
 
-## Delegation
+| Activity | Read |
+| --- | --- |
+| Organize tests, remove brittle selectors and sleeps, or simplify shared setup | [Suite structure](references/core/test-suite-structure.md), [Locators](references/core/locators.md), [Assertions and waiting](references/core/assertions-waiting.md), [Fixtures and hooks](references/core/fixtures-hooks.md) |
+| Introduce helpers, test factories, or a domain matcher | [Page objects](references/core/page-object-model.md), [Test data](references/core/test-data.md), [Custom matchers](references/testing-patterns/custom-matchers.md) |
+| Move from Jest, Mocha, or an earlier Vitest release | [Jest](references/migration/jest.md), [Mocha](references/migration/mocha.md), [Vitest upgrade](references/migration/migrating-vitest.md) |
+| Maintain project-specific instructions for agents | [Writing tests with AI](references/core/writing-tests-with-ai.md) |
 
-- Each playbook's investigation section names the work to delegate. If your environment supports subagents, delegate that work. Otherwise do it yourself and say so in the report.
-- Always delegate one independent rerun of the acceptance checks, when subagents are available.
-- Give each subagent the goal, constraints, acceptance checks, and the playbook path.
-- Keep the cause, the design, and the step 5 exit decision yourself.
+### Infrastructure and configuration
 
-## Lessons
+| Activity | Read |
+| --- | --- |
+| Configure environments, projects, global setup, or setup files | [Configuration](references/core/configuration.md), [Projects](references/core/projects-dependencies.md), [Global setup](references/core/global-setup.md), [Browser setups](references/browser-mode/multiple-setups.md) |
+| Set up CI, upload artifacts, or use a container | [CI](references/infrastructure-ci-cd/ci-cd.md), [GitHub Actions](references/infrastructure-ci-cd/github-actions.md), [GitLab](references/infrastructure-ci-cd/gitlab.md), [Other providers](references/infrastructure-ci-cd/other-providers.md), [Containers](references/infrastructure-ci-cd/docker.md) |
+| Filter by file, name, tag, project, or changed files | [CLI](references/infrastructure-ci-cd/cli.md), [Tags and filtering](references/core/test-tags.md), [Affected tests](references/infrastructure-ci-cd/affected-tests.md), [Watch mode](references/infrastructure-ci-cd/watch-mode.md) |
+| Profile, shard, benchmark, or check a performance budget | [Performance](references/infrastructure-ci-cd/performance.md), [Parallelism and sharding](references/infrastructure-ci-cd/parallel-sharding.md), [Benchmarking](references/testing-patterns/benchmarking.md), [Performance testing](references/testing-patterns/performance-testing.md) |
+| Configure coverage, reporters, and artifacts | [Coverage](references/infrastructure-ci-cd/test-coverage.md), [Reporting](references/infrastructure-ci-cd/reporting.md) |
+| Extend Vitest with a Node API, plugin, reporter, pool, runner, or provider | [Tooling and extension APIs](references/api/tooling.md), [Official documentation index](references/api/official-docs.md) |
 
-- A lesson is a verified, project-specific fact that would have saved time, such as a required setup file or a command that reproduces a failure.
-- Collect lessons as you work, so the report already lists them.
-- Many AI tools pick up a project's `AGENTS.md` automatically, because [writing-tests-with-ai](references/core/writing-tests-with-ai.md "Many AI tools pick up on these automatically and will follow the rules defined there.").
-- Add lessons to that file only when the user authorized it. Otherwise the report is their only record.
+### Advanced patterns
+
+| Activity | Read |
+| --- | --- |
+| Test sessions, account flows, MFA, resets, or OAuth callbacks | [Authentication](references/advanced/authentication.md), [Authentication flows](references/advanced/authentication-flows.md), [Third-party services](references/advanced/third-party.md) |
+| Stub time, HTTP, GraphQL, WebSockets, or request failures | [Clock mocking](references/mocking/clock-mocking.md), [Network mocking](references/mocking/network-mocking.md), [Advanced network scenarios](references/advanced/network-advanced.md) |
+| Stub a function, module, class, environment variable, or global | [Functions](references/mocking/functions.md), [Modules](references/mocking/modules.md), [Classes](references/mocking/classes.md), [Globals](references/mocking/globals.md) |
+| Vary mock behavior by input or restore a spy on scope exit | [Conditional mocks](references/mocking/conditional-mocking.md), [Scoped cleanup](references/mocking/explicit-resources.md) |
+
+## Quick decision tree
+
+1. **A test fails.** Reproduce in the existing project. If it fails consistently, read [Debugging](references/debugging/debugging.md). If it varies by run or worker, read [Flaky tests](references/debugging/flaky-tests.md). Add the browser references when the failure needs a real browser.
+2. **A behavior needs coverage.** Start with [Suite structure](references/core/test-suite-structure.md). Use the cheapest environment that can observe the behavior. Use Browser Mode for actual layout, browser APIs, or input in the test page. Use the project's E2E runner if the evidence requires navigating a deployed app or controlling multiple independent browser contexts. See [Test architecture](references/architecture/test-architecture.md).
+3. **A test needs a dependency.** Decide whether substituting the boundary would hide the behavior under test. Use [When to mock](references/architecture/when-to-mock.md) first, then the reference for that dependency.
+4. **The suite passes but is slow.** Read [Performance](references/infrastructure-ci-cd/performance.md). Establish a comparable baseline before changing workers, isolation, or project setup.
+5. **Only the test infrastructure changes.** Read [Configuration](references/core/configuration.md) or the applicable [CI guide](references/infrastructure-ci-cd/ci-cd.md). Check which tests are discovered before and after the change.
+
+## Test validation loop
+
+1. Run the smallest relevant check using the project's command. With a local npm setup, use `npx vitest run path/to/example.test.ts`. Confirm that the intended tests and project ran. See [CLI](references/infrastructure-ci-cd/cli.md).
+2. For a failure, inspect the first relevant error and reproduce it before editing. Check isolation, waits, mocks, and selectors against the failure. Fix the cause, then rerun the focused check. For new regression coverage, show it fails against the old behavior.
+3. Remove temporary focus, skips, instrumentation, and diagnostics. Review snapshot changes before accepting them. Run the affected projects and the regular integration check for the change.
+4. For intermittent failures, run with repeats, for example `npx vitest run path/to/example.test.ts --repeats=4`. Recreate the relevant ordering or CI conditions. Retries or higher timeouts alone do not show that a flake is fixed. See [Flaky tests](references/debugging/flaky-tests.md).
+5. Report the files changed, commands run, and actual results. Say which checks were blocked or not run and why. For explanation-only tasks, answer with the relevant official source and state any version assumptions.

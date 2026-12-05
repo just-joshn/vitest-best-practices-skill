@@ -16,8 +16,8 @@ jobs:
       - name: Validate agent configs
         uses: agent-sh/agnix@12a1917d13e7c804bc91768c30dd4159f536c5c6
 
-  verbatim:
-    name: References match Vitest docs
+  references:
+    name: Official docs, reference routes, and examples
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,7 +34,26 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
+          cache: npm
 
-      - name: Check references are verbatim and SKILL.md links resolve
+      - run: npm ci
+      - run: npx --no-install playwright install --with-deps chromium
+
+      - name: Validate sources and run the embedded examples
         run: node scripts/build.mjs --vitest .vitest --check
+
+      - name: Check the package contents
+        run: |
+          npm pack --json --dry-run > "$RUNNER_TEMP/pack.json"
+          jq -e '.[0].files | map(.path) | contains(["vitest-best-practices/SKILL.md", "vitest-best-practices/LICENSE.md", "vitest-best-practices/references/api/official-docs.md"])' "$RUNNER_TEMP/pack.json"
+
+  specification:
+    name: Agent Skills specification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v7
+
+      - run: uvx --from 'git+https://github.com/agentskills/agentskills.git@83021e2be457a9b6679148719c1f6074f0ad975e#subdirectory=skills-ref' skills-ref validate ./vitest-best-practices

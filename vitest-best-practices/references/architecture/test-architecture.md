@@ -1,41 +1,14 @@
-<!-- Verbatim excerpts from the official Vitest documentation, v5.1.1 (https://github.com/vitest-dev/vitest/tree/161e25f663a838f6a30890f8a6827ff83ff1b3c7/docs).
-     Only this comment, the H1, the table of contents, and the "Source:" comments are generated. Every other line is copied from the docs.
-     Root-relative links (e.g. /api/vi) resolve against https://vitest.dev. Do not edit. Regenerate with scripts/build.mjs. -->
+# Choose the test scope
 
-# Test Architecture
+| Question | Best starting scope | What it does not prove |
+| --- | --- | --- |
+| Does a business rule handle edge cases? | Node unit test | Browser or service integration. |
+| Does a component render and respond? | Browser Mode component test | Deployed routing, persistence, or full user journey. |
+| Does our HTTP/database contract work? | Integration test against isolated real service | User-visible UI or browser layout. |
+| Does a critical journey work across deployed services? | Dedicated E2E test | Every edge case economically or reliably. |
 
-## Table of Contents
+Layer these intentionally: use many focused rule and component cases, contract checks at real boundaries, and a small set of full-stack journeys for critical wiring. Do not enforce an arbitrary test ratio. An emulated DOM is useful but is not a real browser; Browser Mode runs in a real browser but is not automatically a full E2E runner. Component-level role checks do not replace accessibility audits.
 
-1. Why Browser Mode (guide/browser/why.md)
-   - Motivation
-   - Drawbacks
+For a failure, reproduce at the narrowest layer that still exhibits it; then retain a higher-level regression if integration was the cause. Create independent data, bound waits, and avoid shared service state. See [mock decisions](when-to-mock.md), [suite structure](../core/test-suite-structure.md), and [Browser Mode](https://vitest.dev/guide/browser/).
 
-<!-- Source: https://vitest.dev/guide/browser/why | docs/guide/browser/why.md -->
-
-# Why Browser Mode
-
-## Motivation
-
-We developed the Vitest browser mode feature to help improve testing workflows and achieve more accurate and reliable test results. This addition to our testing API allows developers to run tests in a native browser environment. In this section, we'll explore the motivations behind this feature and its benefits for testing.
-
-### Different Ways of Testing
-
-There are different ways to test JavaScript code. Some testing frameworks simulate browser environments in Node.js, while others run tests in real browsers. In this context, [jsdom](https://npmx.dev/package/jsdom) is an example of a spec implementation that simulates a browser environment by being used with a test runner like Jest or Vitest, while other testing tools such as [WebdriverIO](https://webdriver.io/) or [Cypress](https://www.cypress.io/) allow developers to test their applications in a real browser or in case of [Playwright](https://playwright.dev/) provide you a browser engine.
-
-### The Simulation Caveat
-
-Testing JavaScript programs in simulated environments such as jsdom or happy-dom has simplified the test setup and provided an easy-to-use API, making them suitable for many projects and increasing confidence in test results. However, it is crucial to keep in mind that these tools only simulate a browser environment and not an actual browser, which may result in some discrepancies between the simulated environment and the real environment. Therefore, false positives or negatives in test results may occur.
-
-To achieve the highest level of confidence in our tests, it's crucial to test in a real browser environment. This is why we developed the browser mode feature in Vitest, allowing developers to run tests natively in a browser and gain more accurate and reliable test results. With browser-level testing, developers can be more confident that their application will work as intended in a real-world scenario.
-
-## Drawbacks
-
-When using Vitest browser, it is important to consider the following drawbacks:
-
-### Not a Drop-In Replacement
-
-The browser mode feature of Vitest does not completely replace standalone end-to-end test runners. It is recommended that users augment their Vitest browser experience with a standalone browser-side test runner like WebdriverIO, Cypress or Playwright.
-
-### Longer Initialization
-
-Vitest browser requires spinning up the provider and the browser during the initialization process, which can take some time. This can result in longer initialization times compared to other testing patterns.
+Sources: [environments](https://vitest.dev/guide/environment), [Browser Mode](https://vitest.dev/guide/browser/), [features](https://vitest.dev/guide/features).

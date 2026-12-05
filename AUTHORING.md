@@ -1,47 +1,29 @@
-# Authoring playbooks
+# Maintain the Vitest skill
 
-Playbooks live in `vitest-best-practices/playbooks/`. `scripts/build.mjs --check` enforces every rule marked **(checked)**. Use `vitest-best-practices/playbooks/fix-flaky-test.md` as the model.
+## Add or update a reference
 
-## Structure
+1. Name the task or decision in [SKILL.md](vitest-best-practices/SKILL.md) and link directly to the reference from the relevant activity table.
+2. Keep the reference readable by itself. State the runtime and provider assumptions, show how to verify the result, and describe the failure modes the guide can help diagnose.
+3. Cite the official Vitest page and section for each API or version-specific behavior. Use the scope and wording supported by the source. For capabilities outside Vitest, name the boundary and the observation the separate test must make.
+4. Keep local TypeScript examples self-contained. Label each fence `ts example=node`, `ts example=browser`, or `ts example=bench`. Each fence becomes a separate test or benchmark file. Import what it uses. For examples requiring an application fixture, adapter package, or several files, link to the official example.
 
-- Line 1 is `# <Title>`. **(checked)**
-- The `##` sections are exactly these, in this order **(checked)**:
-  1. `## When to use`
-  2. `## Investigate and establish evidence`
-  3. `## Design and implement`
-  4. `## Verify behavior and challenge findings`
-  5. `## Acceptance evidence`
-  6. `## References`
-- `## Investigate and establish evidence` includes a `Process: Delegate ...` step that names the work to hand to a subagent. **(checked)**
-- Every other line is blank or a single-line list item (`- ` or `1. `). No paragraphs, code blocks, tables, or wrapped items. **(checked)**
-- Numbered lists count up from 1 with no gaps. **(checked)**
+## Run validation
 
-## Every step is cited or marked as process
+Use Node.js 24 for the same major as CI. Clone or fetch the Vitest release and check out the exact commit in [sources.json](sources.json).
 
-- A step that says anything about Vitest (an API, option, flag, command, default, or behavior) ends with a citation **(checked)**:
+```bash
+npm ci
+npx --no-install playwright install chromium
+git clone --branch v5.1.2 --depth 1 https://github.com/vitest-dev/vitest.git ../vitest-docs
+node scripts/build.mjs --vitest ../vitest-docs --check
+```
 
-  ```
-  [label](../references/<dir>/<file>.md "verbatim quote")
-  ```
+On Linux, install browser system dependencies as well. CI uses `playwright install --with-deps chromium`.
 
-  - The quote must appear character for character in the docs text of the cited reference file. Copy it from the file. Never retype it. **(checked)**
-  - The quote is at least 20 characters and contains no `"`. **(checked)**
-  - The quote must directly support the step. If no sentence in the references supports the step, delete the step.
-- A step that says nothing about Vitest starts with `Process: ` and contains no backticks. **(checked)**
-- A `## When to use` item starts with `When ` and contains no backticks, or is cited. **(checked)**
-- Every backticked identifier outside a citation must appear in the Vitest docs. **(checked)**
+The build checks local links, direct reference routes, official source page paths, and the generated catalog. It type-checks and executes embedded examples in Node, Chromium Browser Mode, and the Vitest benchmark runner. It cannot decide whether a citation supports every claim. Inspect the cited section when changing guidance, and verify new fragment links against the official site.
 
-## What not to write
+The [CI workflow](.github/workflows/validate-skill.yml) also runs the Agent Skills reference validator, Agnix, and an npm pack check on pushes and pull requests targeting `main`.
 
-- No step drawn from memory, other tools, blog posts, or general testing lore. If the references do not say it, it does not go in.
-- In a cited step, no adjectives that judge Vitest features ("best", "recommended", "preferred") unless the quoted docs use them.
-- In a cited step, no defaults, version numbers, or option values unless the quote contains them.
-- The skill's own engineering judgments (what to prefer, require, delegate, or reject) are `Process: ` steps. They must not state how Vitest behaves. `SKILL.md` holds the shared ones under Principles, Preferences and defaults, and Reject. A playbook adds only what is specific to it.
-- No step that the evidence for a playbook's goal would not need. Short playbooks are better.
-- Keep the docs' hedges and conditions. If the docs say "many", "most", "can", or "when X", the step says it too. The independent audit's most common finding was a step that dropped one. For example, the docs say "Many AI tools pick up on these automatically", so a step may not say "AI tools read it".
-- Quote the sentence that states the step, not the heading, code line, or lead-in next to it.
+## Update the Vitest pin
 
-## References section
-
-- List every reference file the playbook relies on, one link per item, as `- [name.md](../references/<dir>/<file>.md)`. **(checked)**
-- Taken together, the playbooks must link every reference file. **(checked)**
+Update `ref` and `commit` in `sources.json`, the version note and metadata in `SKILL.md`, the README, and the pinned example dependencies. Run the build without `--check` to refresh the official index. Review the upstream release notes and migration guide for changed statements, links, and examples, then run validation again.
