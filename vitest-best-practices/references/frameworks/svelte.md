@@ -1,8 +1,8 @@
 # Svelte
 
-The documented community `vitest-browser-svelte` integration renders Svelte components and returns Browser Mode locators, `rerender`, `unmount`, and `cleanup`. The `/pure` entry does not register automatic cleanup. Supply props and context as appropriate; test rendered behavior, bindings, snippets and accessibility rather than internal state. If a custom target is supplied, append it to the document first. See [Svelte integration](https://vitest.dev/api/browser/svelte).
+The documented community `vitest-browser-svelte` integration renders Svelte components and returns Browser Mode locators, `rerender`, `unmount`, and `cleanup`. The `/pure` entry does not register automatic cleanup. Supply props and context as appropriate. Test rendered behavior, bindings, snippets and accessibility rather than internal state. If a custom target is supplied, append it to the document first. See [Svelte integration](https://vitest.dev/api/browser/svelte).
 
-Exercise async changes through awaited interactions and `expect.element`; test server rendering and whole-app navigation separately with framework-aware integration or E2E tools. See [component testing](https://vitest.dev/guide/browser/component-testing).
+Exercise async changes through awaited interactions and `expect.element`. Test server rendering and whole-app navigation separately with framework-aware integration or E2E tools. See [component testing](https://vitest.dev/guide/browser/component-testing).
 
 ## Setup and workflow
 

@@ -1,6 +1,6 @@
 # Migrating from Mocha, Chai and Sinon
 
-Import Vitest APIs explicitly or enable globals. Replace Mocha `before`/`after` with `beforeAll`/`afterAll`; retain per-test setup and cleanup. Vitest supports both Chai and Jest-style assertions. Replace Sinon spies/stubs with `vi.fn` and `vi.spyOn`, and restore spies and real timers after use.
+Import Vitest APIs explicitly or enable globals. Replace Mocha `before`/`after` with `beforeAll`/`afterAll`. Retain per-test setup and cleanup. Vitest supports both Chai and Jest-style assertions. Replace Sinon spies/stubs with `vi.fn` and `vi.spyOn`, and restore spies and real timers after use.
 
 ```ts example=node
 import { expect, test, vi } from 'vitest'
@@ -18,7 +18,7 @@ Sources: [Mocha migration](https://vitest.dev/guide/migration/mocha), [hooks](ht
 
 ## Staged conversion
 
-Inventory test files, hooks, custom assertions, Sinon stubs, runtime setup and CI reporting. Choose a representative suite with async work and teardown; run it under the old runner as a baseline. Translate its imports and hooks, configure the intended Vitest environment, then run `npx vitest run path/to/file.test.ts`. Compare assertions, side effects and failures before migrating more files.
+Inventory test files, hooks, custom assertions, Sinon stubs, runtime setup and CI reporting. Choose a representative suite with async work and teardown. Run it under the old runner as a baseline. Translate its imports and hooks, configure the intended Vitest environment, then run `npx vitest run path/to/file.test.ts`. Compare assertions, side effects and failures before migrating more files.
 
 | Existing pattern | Migration question | Verification |
 | --- | --- | --- |

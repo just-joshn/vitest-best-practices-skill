@@ -1,6 +1,6 @@
 ---
 name: vitest-best-practices
-description: Writes, reviews, and debugs Vitest tests. Use for Vitest or Vite test projects, including unit, integration, API, component, and Browser Mode tests; flaky failures, assertions, fixtures, mocks, fake timers, HTTP, GraphQL, WebSockets, and test data; localization, responsive layouts, screenshots, and accessibility; config, pools, projects, tags, coverage, reporters, CI, sharding, and performance; type tests, snapshots, Vitest UI, custom runners, and migration from Jest, Mocha, or older Vitest. Use when deciding which browser flows need a dedicated E2E runner.
+description: Write, review, or debug Vitest tests in Vitest or Vite projects. Covers unit, integration, API, component, and Browser Mode tests. Fix flaky tests and work with assertions, fixtures, mocks, fake timers, HTTP, GraphQL, WebSockets, and test data. Test localization, responsive layouts, screenshots, and accessibility. Configure pools, projects, tags, coverage, reporters, CI, and sharding. Diagnose slow tests. Covers type tests, snapshots, Vitest UI, custom runners, and migration from Jest, Mocha, or older Vitest. In Vitest projects, use it to decide which browser tests need a dedicated E2E runner.
 license: MIT
 metadata:
   version: "3.0"
@@ -9,9 +9,9 @@ metadata:
 
 # Vitest best practices
 
-Inspect the package version, test scripts, Vitest or Vite config, and nearby tests before choosing an environment or API. Preserve the project's working conventions. These references follow Vitest 5.1.2. If the project uses another major version, use its official docs and the [upgrade guide](references/migration/migrating-vitest.md) for affected APIs. Upgrade only when requested.
+Check the installed Vitest version, test scripts, configuration, and nearby tests before choosing an environment or API. Follow the project's conventions. These guides cover Vitest 5.1.2. For another major version, check that version's official docs and the [upgrade guide](references/migration/migrating-vitest.md) for changed APIs. Upgrade only when asked.
 
-Read the first reference for the activity you are doing. Open the other links when they answer a question the first guide leaves open. Use the [official documentation index](references/api/official-docs.md) for exact signatures, every configuration option, and less common integration points.
+Read the first guide for your task. Open the other links as needed. Use the [official documentation index](references/api/official-docs.md) to look up API signatures, configuration options, or extension APIs.
 
 ## Activity-based reference guide
 
@@ -59,7 +59,7 @@ Read the first reference for the activity you are doing. Open the other links wh
 | Activity | Read |
 | --- | --- |
 | Cover error boundaries, loading states, rejected requests, or offline fallbacks | [Error testing](references/debugging/error-testing.md), [Advanced network scenarios](references/advanced/network-advanced.md), [Service workers](references/browser-apis/service-workers.md) |
-| Cover invalid input or defensive authorization behavior | [Forms](references/testing-patterns/forms-validation.md), [Security boundaries](references/testing-patterns/security-testing.md) |
+| Test invalid input or authorization rules | [Forms](references/testing-patterns/forms-validation.md), [Security boundaries](references/testing-patterns/security-testing.md) |
 
 ### Multi-user and collaboration testing
 
@@ -72,8 +72,8 @@ Read the first reference for the activity you are doing. Open the other links wh
 | Activity | Read |
 | --- | --- |
 | Pick Node, a simulated DOM, Browser Mode, or E2E | [Test architecture](references/architecture/test-architecture.md), [Browser Mode](references/browser-mode/browser-mode.md) |
-| Choose fixture, UI helper, or direct test | [Page objects and fixtures](references/architecture/pom-vs-fixtures.md), [Page objects](references/core/page-object-model.md), [Fixtures and hooks](references/core/fixtures-hooks.md) |
-| Choose a real integration or substitute a dependency | [When to mock](references/architecture/when-to-mock.md), [Mocking overview](references/mocking/mocking.md) |
+| Choose a fixture, UI helper, or direct test | [Page objects and fixtures](references/architecture/pom-vs-fixtures.md), [Page objects](references/core/page-object-model.md), [Fixtures and hooks](references/core/fixtures-hooks.md) |
+| Choose between a real dependency and a mock | [When to mock](references/architecture/when-to-mock.md), [Mocking overview](references/mocking/mocking.md) |
 
 ### Framework-specific testing
 
@@ -115,16 +115,16 @@ Read the first reference for the activity you are doing. Open the other links wh
 
 ## Quick decision tree
 
-1. **A test fails.** Reproduce in the existing project. If it fails consistently, read [Debugging](references/debugging/debugging.md). If it varies by run or worker, read [Flaky tests](references/debugging/flaky-tests.md). Add the browser references when the failure needs a real browser.
-2. **A behavior needs coverage.** Start with [Suite structure](references/core/test-suite-structure.md). Use the cheapest environment that can observe the behavior. Use Browser Mode for actual layout, browser APIs, or input in the test page. Use the project's E2E runner if the evidence requires navigating a deployed app or controlling multiple independent browser contexts. See [Test architecture](references/architecture/test-architecture.md).
-3. **A test needs a dependency.** Decide whether substituting the boundary would hide the behavior under test. Use [When to mock](references/architecture/when-to-mock.md) first, then the reference for that dependency.
-4. **The suite passes but is slow.** Read [Performance](references/infrastructure-ci-cd/performance.md). Establish a comparable baseline before changing workers, isolation, or project setup.
-5. **Only the test infrastructure changes.** Read [Configuration](references/core/configuration.md) or the applicable [CI guide](references/infrastructure-ci-cd/ci-cd.md). Check which tests are discovered before and after the change.
+1. **A test fails.** Reproduce the failure in the existing project. If it fails consistently, read [Debugging](references/debugging/debugging.md). If it varies by run or worker, read [Flaky tests](references/debugging/flaky-tests.md). Read the browser guides if you need a real browser to reproduce it.
+2. **You need a new test.** Start with [Suite structure](references/core/test-suite-structure.md). Pick the simplest environment that can test the behavior. Use Browser Mode for layout, browser APIs, or input inside the test page. Use the project's E2E runner to navigate a deployed app or control independent browser contexts. See [Test architecture](references/architecture/test-architecture.md).
+3. **You need a test dependency.** Check whether a mock would hide the behavior you need to test. Read [When to mock](references/architecture/when-to-mock.md) and then the guide for that dependency.
+4. **The suite passes but runs slowly.** Read [Performance](references/infrastructure-ci-cd/performance.md). Measure the suite before changing workers, isolation, or project setup.
+5. **You are changing test infrastructure.** Read [Configuration](references/core/configuration.md) or the [CI guide](references/infrastructure-ci-cd/ci-cd.md). Compare the tests Vitest discovers before and after the change.
 
 ## Test validation loop
 
-1. Run the smallest relevant check using the project's command. With a local npm setup, use `npx vitest run path/to/example.test.ts`. Confirm that the intended tests and project ran. See [CLI](references/infrastructure-ci-cd/cli.md).
-2. For a failure, inspect the first relevant error and reproduce it before editing. Check isolation, waits, mocks, and selectors against the failure. Fix the cause, then rerun the focused check. For new regression coverage, show it fails against the old behavior.
-3. Remove temporary focus, skips, instrumentation, and diagnostics. Review snapshot changes before accepting them. Run the affected projects and the regular integration check for the change.
-4. For intermittent failures, run with repeats, for example `npx vitest run path/to/example.test.ts --repeats=4`. Recreate the relevant ordering or CI conditions. Retries or higher timeouts alone do not show that a flake is fixed. See [Flaky tests](references/debugging/flaky-tests.md).
-5. Report the files changed, commands run, and actual results. Say which checks were blocked or not run and why. For explanation-only tasks, answer with the relevant official source and state any version assumptions.
+1. Run the smallest relevant check with the project's test command. For example, use `npx vitest run path/to/example.test.ts` with npm. Confirm that Vitest ran the intended tests and project. See [CLI](references/infrastructure-ci-cd/cli.md).
+2. Read the first relevant error and reproduce it before editing. Use the error to decide whether to check isolation, waits, mocks, or selectors. Fix the cause and rerun the same check. Confirm that a new regression test fails against the old behavior.
+3. Remove any temporary test focus, skips, logging, and diagnostic code. Review snapshot changes before accepting them. Run the affected projects and the project's usual integration check for this change.
+4. Repeat intermittent cases, for example with `npx vitest run path/to/example.test.ts --repeats=4`. Recreate the test order or CI conditions that caused the failure. To verify the fix, rerun under those conditions without masking the failure with retries or a longer timeout. See [Flaky tests](references/debugging/flaky-tests.md).
+5. Report the changed files, commands, and results. Explain any checks you skipped or could not run. If the user asks only for an explanation, cite the relevant official source and state which Vitest version the answer assumes.

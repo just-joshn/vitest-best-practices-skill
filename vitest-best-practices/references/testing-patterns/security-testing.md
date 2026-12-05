@@ -1,6 +1,6 @@
 # Defensive access-control tests
 
-Verify ordinary access decisions for anonymous, authorized and unauthorized identities, and assert both the safe response status and absence of protected data. Use synthetic identities and isolated test data. Test actual enforcement at the server boundary as well as UI presentation; a hidden button or mocked response is not proof of server authorization.
+Verify ordinary access decisions for anonymous, authorized and unauthorized identities, and assert both the safe response status and absence of protected data. Use synthetic identities and isolated test data. Test actual enforcement at the server boundary as well as UI presentation. A hidden button or mocked response is not proof of server authorization.
 
 ```ts example=node
 import { expect, test } from 'vitest'

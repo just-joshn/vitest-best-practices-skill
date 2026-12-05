@@ -1,6 +1,6 @@
 # Error and edge-case tests
 
-Test thrown errors and rejected promises explicitly; await rejection assertions. Cover failure and recovery, validation, empty and loading states at the boundary your application actually exposes. Inject a failing dependency rather than relying on a live network service. An HTTP error response and a rejected network request are distinct cases.
+Test thrown errors and rejected promises explicitly. Await rejection assertions. Cover failure and recovery, validation, empty and loading states at the boundary your application exposes. Inject a failing dependency rather than relying on a live network service. An HTTP error response and a rejected network request are distinct cases.
 
 ```ts example=node
 import { expect, test } from 'vitest'
@@ -19,7 +19,7 @@ test('recovers from a rejected dependency', async () => {
 })
 ```
 
-In Browser Mode assert rendered fallback, loading, and recovery with browser locators and awaited `expect.element`. Framework error boundaries require the actual framework's component setup. Browser provider capabilities differ; simulated dependency rejection does not prove real offline or service-worker behavior. Use an appropriate integration test for those cases.
+In Browser Mode assert rendered fallback, loading, and recovery with browser locators and awaited `expect.element`. Framework error boundaries require the actual framework's component setup. Browser provider capabilities differ. A simulated dependency rejection does not prove real offline or service-worker behavior. Use an appropriate integration test for those cases.
 
 Sources: [rejections](https://vitest.dev/api/expect#rejects), [browser assertions](https://vitest.dev/api/browser/assertions), [mocking](https://vitest.dev/guide/mocking).
 

@@ -1,6 +1,6 @@
 # Test dates and timers
 
-Set the time before the application reads it. Use an ISO timestamp with `Z` or an explicit offset. [Mocking Dates](https://vitest.dev/guide/mocking/dates) covers date reads; [Timers](https://vitest.dev/guide/mocking/timers) covers scheduled work.
+Set the time before the application reads it. Use an ISO timestamp with `Z` or an explicit offset. [Mocking Dates](https://vitest.dev/guide/mocking/dates) covers date reads. [Timers](https://vitest.dev/guide/mocking/timers) covers scheduled work.
 
 | Behavior | Control |
 | --- | --- |

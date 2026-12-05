@@ -1,6 +1,6 @@
 # Test data and factories
 
-Use small deterministic factories with meaningful defaults and explicit overrides. Fresh values per test avoid shared mutation; use `test.each` for distinct input/output cases and name each case clearly. Fixed examples are desirable when they express a boundary; randomness is useful only when its seed and failing input can be reproduced.
+Use small deterministic factories with meaningful defaults and explicit overrides. Use fresh values per test to avoid shared mutation. Use `test.each` for distinct input and output cases and name each case clearly. Use fixed examples when they express a boundary. Use randomness only when its seed and failing input can be reproduced.
 
 ```ts example=node
 import { expect, test } from 'vitest'
@@ -16,7 +16,7 @@ test('computes a line total from overrides', () => {
 })
 ```
 
-For persistent data, combine a run identifier with a per-test identifier; timestamps or worker IDs alone can collide across parallel CI jobs. Record created IDs and delete only those in teardown. Validate that rollback actually reaches the application's database connection. Seeded generators must not use one shared mutable random stream across concurrent tests. Never use real customer records or check in credentials. See [fixtures](fixtures-hooks.md) and [global setup](global-setup.md).
+For persistent data, combine a run identifier with a per-test identifier. Timestamps or worker IDs alone can collide across parallel CI jobs. Record created IDs and delete only those in teardown. Validate that rollback reaches the application's database connection. Seeded generators must not use one shared mutable random stream across concurrent tests. Never use real customer records or check in credentials. See [fixtures](fixtures-hooks.md) and [global setup](global-setup.md).
 
 ## Choose a data source
 

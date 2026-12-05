@@ -1,6 +1,6 @@
 # Benchmarking
 
-Use the `bench` test-context fixture for repeated measurements of a small operation; save this example as a `.bench.ts` file, run with `vitest bench`, and compare results in a stable environment. Warmup, engine optimization, module-runner overhead and competing workloads affect measurements; avoid treating a single run as a universal performance guarantee. Keep correctness assertions in ordinary tests and benchmark representative inputs.
+Use the `bench` test-context fixture for repeated measurements of a small operation. Save this example as a `.bench.ts` file, run with `vitest bench`, and compare results in a stable environment. Warmup, engine optimization, module-runner overhead and competing workloads affect measurements. Avoid treating a single run as a universal performance guarantee. Keep correctness assertions in ordinary tests and benchmark representative inputs.
 
 ```ts example=bench
 import { test } from 'vitest'

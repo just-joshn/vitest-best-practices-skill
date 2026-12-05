@@ -1,6 +1,6 @@
 # Browser assertions
 
-Use `await expect.element(locator)` for DOM conditions that can settle asynchronously; it retries until success or timeout. A plain `expect` is immediate. Prefer observable text, accessible names, enabled state and focus over implementation details; check negative states explicitly. Configure retry timing only to match a real asynchronous boundary, not as a substitute for fixing races. See [assertions](https://vitest.dev/api/browser/assertions) and [expect.poll](https://vitest.dev/api/expect#poll).
+Use `await expect.element(locator)` for DOM conditions that can settle asynchronously. It retries until success or timeout. A plain `expect` is immediate. Prefer observable text, accessible names, enabled state and focus over implementation details. Check negative states explicitly. Configure retry timing to match asynchronous behavior and fix races instead of masking them. See [assertions](https://vitest.dev/api/browser/assertions) and [expect.poll](https://vitest.dev/api/expect#poll).
 
 ```ts example=browser
 import { expect, test } from 'vitest'
@@ -16,4 +16,4 @@ test('announces a saved state', async () => {
 })
 ```
 
-For screenshot comparisons use [toMatchScreenshot](https://vitest.dev/api/browser/assertions#tomatchscreenshot), pin the browser, fonts, viewport and environment, and review updates as changes rather than blindly accepting them. `toBeVisible` requires a nonempty bounding box and visible CSS; opacity zero is still considered visible.
+For screenshot comparisons, use [toMatchScreenshot](https://vitest.dev/api/browser/assertions#tomatchscreenshot) and pin the browser, fonts, viewport and environment. Review screenshot updates before accepting them. `toBeVisible` requires a nonempty bounding box and visible CSS. Opacity zero is still considered visible.

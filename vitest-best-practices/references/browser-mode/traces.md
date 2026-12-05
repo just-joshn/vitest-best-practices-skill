@@ -2,7 +2,7 @@
 
 [Vitest Trace View](https://vitest.dev/guide/browser/trace-view) works with all providers. The default `browser.traceView: 'failure-only'` records steps and a failure snapshot; `true` records snapshots at every step, and `false` disables recording. Inspect the failure timeline in the terminal, Browser UI, Vitest UI, or HTML reporter. Select the failed action, inspect its selector, source, DOM and accessibility tree, then compare the preceding state. Retries and repeats have separate traces. `page.mark` and `locator.mark` add meaningful milestones; a `page.mark` callback groups steps.
 
-Snapshots omit iframe contents and, by default, image and canvas pixels; optionally enable `traceView.inlineImages` or `traceView.recordCanvas`, subject to cross-origin and WebGL restrictions. Traces can contain sensitive UI data, so control artifact access and retention. See [snapshot limitations](https://vitest.dev/guide/browser/trace-view#what-snapshots-capture).
+Snapshots omit iframe contents and, by default, image and canvas pixels. You can enable `traceView.inlineImages` or `traceView.recordCanvas`, subject to cross-origin and WebGL restrictions. Traces can contain sensitive UI data, so control artifact access and retention. See [snapshot limitations](https://vitest.dev/guide/browser/trace-view#what-snapshots-capture).
 
 Separately, [Playwright traces](https://vitest.dev/guide/browser/playwright-traces) use `browser.trace`, require the Playwright provider, and open with `npx playwright show-trace <path>`. They are not the same artifact or viewer as Vitest Trace View.
 

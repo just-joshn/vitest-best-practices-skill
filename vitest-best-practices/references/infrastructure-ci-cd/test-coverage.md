@@ -2,9 +2,9 @@
 
 Install the matching `@vitest/coverage-v8` or `@vitest/coverage-istanbul` package, then run `npx vitest run --coverage`. V8 uses runtime coverage and is the default; Istanbul instruments code and is useful where V8 coverage is unavailable. Check the [provider comparison](https://vitest.dev/guide/coverage#coverage-providers) for runtime and browser support rather than assuming Playwright Test's Chromium-only coverage API.
 
-Configure `coverage.include` to include expected unvisited source files, exclusions for intentional omissions, reporters and thresholds using [coverage options](https://vitest.dev/config/coverage). Inspect the actual source file list and source-mapped report, not just a percentage. Publish the coverage directory even when thresholds fail; preserve the failing exit status.
+Configure `coverage.include` to include expected unvisited source files, exclusions for intentional omissions, reporters and thresholds using [coverage options](https://vitest.dev/config/coverage). Inspect the actual source file list and source-mapped report, not just a percentage. Publish the coverage directory even when thresholds fail. Preserve the failing exit status.
 
-In v5 include/exclude matching changed to project-root-relative paths, and glob thresholds no longer inherit top-level `perFile`; verify both after upgrading. Coverage from a filtered or individual shard run is not automatically full-suite coverage. Don't combine raw files or average percentages as a substitute for a supported merge.
+In v5 include/exclude matching changed to project-root-relative paths, and glob thresholds no longer inherit top-level `perFile`. Verify both after upgrading. Coverage from a filtered or individual shard run is not automatically full-suite coverage. Don't combine raw files or average percentages as a substitute for a supported merge.
 
 Sources: [coverage setup](https://vitest.dev/guide/coverage#coverage-setup), [v5 coverage migration](https://vitest.dev/guide/migration#coverage-include-and-exclude-match-more-precisely).
 
@@ -25,4 +25,4 @@ Sources: [coverage setup](https://vitest.dev/guide/coverage#coverage-setup), [v5
 | Individual shards look incomplete | Test selection and coverage collection scope. | A shard is not a full-suite report; use a documented supported aggregation strategy or a separate full coverage job. |
 | Threshold behavior changes after upgrade | Top-level versus glob-specific `perFile`. | Set the intended policy explicitly for each applicable glob. |
 
-Coverage measures execution, not assertion quality. Review untested behavior and failure paths as well as the percentage; never average shard percentages to claim suite-wide coverage.
+Coverage measures execution, not assertion quality. Review untested behavior and failure paths as well as the percentage. Never average shard percentages to claim suite-wide coverage.

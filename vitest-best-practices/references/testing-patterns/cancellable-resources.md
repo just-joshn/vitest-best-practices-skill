@@ -1,6 +1,6 @@
 # Cancellable resources
 
-Pass the test context's `signal` to operations that support cancellation, so work can stop when the test is cancelled or times out. Cancellation does not replace cleanup: release resources in `finally` or a test cleanup hook, and wait for started work to settle. Do not share a cancelled signal between independent tests.
+Pass the test context's `signal` to operations that support cancellation, so work can stop when the test is cancelled or times out. Release resources in `finally` or a test cleanup hook after cancellation. Wait for started work to settle. Do not share a cancelled signal between independent tests.
 
 ```ts example=node
 import { expect, test } from 'vitest'

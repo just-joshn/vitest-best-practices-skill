@@ -1,11 +1,11 @@
 # Common errors
 
-- **Cannot find module:** check spelling, absolute aliases and Vite resolution; TypeScript `baseUrl` alone does not configure Vite. See [module resolution](https://vitest.dev/guide/common-errors#cannot-find-module-relative-path).
-- **Package loads in the app but not in tests:** Node may load an externalized dependency directly. Fix package exports where possible; otherwise consider inlining the complete problematic dependency chain. See [package loading](https://vitest.dev/guide/common-errors#package-fails-to-load-in-vitest-but-works-in-your-app).
-- **Worker termination/native crash:** if explicitly using threads, try `npx vitest run --pool=forks`; check native module thread safety and close resources. See [workers](https://vitest.dev/guide/common-errors#failed-to-terminate-worker).
-- **Unhandled rejection:** await the operation and async assertion; don't silence unhandled errors. See [unhandled rejection](https://vitest.dev/guide/common-errors#unhandled-promise-rejection).
-- **Wrong working directory or timezone:** project `root` does not change `process.cwd()`. Set `TZ` before workers start; changing it inside a thread does not update its clock. See [working directory](https://vitest.dev/guide/common-errors#project-working-directory-does-not-change) and [timezone](https://vitest.dev/guide/common-errors#time-zone-does-not-change-in-worker-threads).
-- **CommonJS mocks/aliases ignored:** `require()` leaves Vite's module runner; inspect [CommonJS limitations](https://vitest.dev/guide/common-errors#commonjs-source-code-is-not-fully-supported).
+- If a module cannot be found, check spelling, absolute aliases and Vite resolution. TypeScript `baseUrl` alone does not configure Vite. See [module resolution](https://vitest.dev/guide/common-errors#cannot-find-module-relative-path).
+- If a package loads in the app but not in tests, Node may load an externalized dependency directly. Fix package exports where possible. Otherwise consider inlining the complete problematic dependency chain. See [package loading](https://vitest.dev/guide/common-errors#package-fails-to-load-in-vitest-but-works-in-your-app).
+- If a worker terminates or native code crashes while explicitly using threads, try `npx vitest run --pool=forks`. Check native module thread safety and close resources. See [workers](https://vitest.dev/guide/common-errors#failed-to-terminate-worker).
+- For an unhandled rejection, await the operation and async assertion. Don't silence unhandled errors. See [unhandled rejection](https://vitest.dev/guide/common-errors#unhandled-promise-rejection).
+- If the working directory or timezone differs, note that project `root` does not change `process.cwd()`. Set `TZ` before workers start. Changing it inside a thread does not update its clock. See [working directory](https://vitest.dev/guide/common-errors#project-working-directory-does-not-change) and [timezone](https://vitest.dev/guide/common-errors#time-zone-does-not-change-in-worker-threads).
+- If CommonJS mocks or aliases are ignored, `require()` leaves Vite's module runner. Inspect [CommonJS limitations](https://vitest.dev/guide/common-errors#commonjs-source-code-is-not-fully-supported).
 
 ## A repeatable diagnosis
 

@@ -1,8 +1,8 @@
-# Vitest Best Practices Skill
+# Vitest best practices
 
-An Agent Skill for writing, debugging, and maintaining Vitest tests. It routes the assistant to the guide for the task at hand, such as reproducing a flaky test, setting up Browser Mode, or checking coverage across CI shards.
+Use this Agent Skill to write Vitest tests, debug failures, or check coverage across CI shards. The assistant opens the guides for the task you describe.
 
-The guidance follows [Vitest 5.1.2](sources.json). Check the installed version before applying version-sensitive advice to an existing project.
+The guides cover [Vitest 5.1.2](sources.json). Check your installed version before using an API or configuration option.
 
 ## Installation
 
@@ -18,16 +18,16 @@ npm install @justjoshn/vitest-best-practices-skill
 
 Copy the entire `node_modules/@justjoshn/vitest-best-practices-skill/vitest-best-practices/` directory into your agent's skills directory, such as `.opencode/skills/` for OpenCode. Keep `SKILL.md` and `references/` together.
 
-## When the skill is used
+## When to use the skill
 
-Describe the task as usual. For example:
+Ask for a specific Vitest task:
 
-- “This Vitest test only fails in CI with multiple workers. Find out what state is shared.”
-- “Test the keyboard behavior of this React dialog in Vitest Browser Mode.”
-- “Our Jest module mocks broke after switching to Vitest. Migrate them without changing what the tests verify.”
-- “Shard our Vitest suite and keep an aggregate test report and coverage check.”
+- "This Vitest test fails only in CI with multiple workers. Find out what state the tests share."
+- "Test the keyboard behavior of this React dialog in Vitest Browser Mode."
+- "Our Jest module mocks broke after switching to Vitest. Migrate them without changing what the tests verify."
+- "Shard our Vitest suite and keep a combined test report and coverage check."
 
-The agent uses the installed skill description to decide when to load it. In OpenCode, you can also invoke `@vitest-best-practices` explicitly.
+The agent uses the skill description to decide when to load it. In OpenCode, you can also invoke `@vitest-best-practices`.
 
 ## What's inside
 
@@ -40,18 +40,18 @@ The agent uses the installed skill description to decide when to load it. In Ope
 | WebSockets, permissions, iframes, and service workers | [Browser APIs](vitest-best-practices/references/browser-apis/browser-apis.md) |
 | React, Vue, Svelte, Angular, and Next.js | [Framework routes](vitest-best-practices/SKILL.md#framework-specific-testing) |
 | API, visual, form, accessibility, snapshot, type, and performance tests | [Writing new tests](vitest-best-practices/SKILL.md#writing-new-tests) |
-| Auth, network variants, multi-user flows, and third-party services | [Advanced patterns](vitest-best-practices/SKILL.md#advanced-patterns) |
+| Authentication, network behavior, multiple users, and third-party services | [Advanced patterns](vitest-best-practices/SKILL.md#advanced-patterns) |
 | Function, module, class, clock, global, and file mocks | [Mocking](vitest-best-practices/references/mocking/mocking.md) |
 | CLI, CI, coverage, reporting, profiling, and sharding | [Infrastructure and configuration](vitest-best-practices/SKILL.md#infrastructure-and-configuration) |
 | Jest, Mocha, and Vitest upgrades | [Migration routes](vitest-best-practices/SKILL.md#refactoring-and-maintenance) |
 | Every officially documented configuration page and API, including extension APIs | [Official documentation index](vitest-best-practices/references/api/official-docs.md) |
 
-[SKILL.md](vitest-best-practices/SKILL.md) holds the activity map, quick decision tree, and validation loop. Browser Mode tests real browser behavior inside the test page. For full-product journeys such as real OAuth redirects, multiple independent browser sessions, or packaged Electron apps, the relevant guide identifies what Vitest can cover and what belongs in a separate integration suite.
+[SKILL.md](vitest-best-practices/SKILL.md) contains the activity tables, decision tree, and steps for verifying changes. Browser Mode tests real browser behavior inside the test page. For OAuth redirects, independent browser sessions, or packaged Electron apps, the guides explain what to test with Vitest and what to test in a separate integration suite.
 
 ## Verification and maintenance
 
-See [AUTHORING.md](AUTHORING.md) for the checks and documentation update procedure. See [PARITY.md](PARITY.md) for the upstream inventory, adaptations, and verification results.
+Run the [contributor checks](AUTHORING.md) after editing the guides. The [parity audit](PARITY.md) lists the upstream files, how the skill adapts them, and what we verified.
 
 ## License and attribution
 
-[MIT](LICENSE). The skill adapts the structure and guidance of the [Playwright Best Practices Skill by Currents](https://github.com/currents-dev/playwright-best-practices-skill). Vitest-specific guidance is based on the [official Vitest documentation](https://vitest.dev/). The [bundled MIT notice](vitest-best-practices/LICENSE.md) credits all three sources and travels with the installed skill.
+[MIT](LICENSE). The skill adapts the structure and guidance of the [Playwright Best Practices Skill by Currents](https://github.com/currents-dev/playwright-best-practices-skill). Its Vitest guidance follows the [official Vitest documentation](https://vitest.dev/). The [installed skill includes the MIT notice](vitest-best-practices/LICENSE.md) with all three copyright notices.

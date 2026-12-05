@@ -1,8 +1,8 @@
 # Electron
 
-Keep main-process decisions, serialization and renderer-facing logic in modules that can be tested without launching the app. Inject and observe IPC boundaries; test error results as well as successful messages, and remove listeners during cleanup.
+Keep main-process decisions, serialization and renderer-facing logic in modules that can be tested without launching the app. Inject and observe IPC boundaries. Test error results as well as successful messages, and remove listeners during cleanup.
 
-Vitest alone does not establish native dialogs, window lifecycle, operating-system integration, packaging or real cross-process IPC. Hand these off to an Electron-capable application integration harness and test the packaged app where release behavior matters.
+Use an Electron integration runner for native dialogs, window lifecycle, operating system behavior, packaging, and IPC between processes. Run the packaged app when the check depends on what ships.
 
 ## Test boundaries and handoff
 
@@ -14,7 +14,7 @@ Vitest alone does not establish native dialogs, window lifecycle, operating-syst
 | Native features | App response to dialog cancellation or filesystem failure | Dialogs, menus, clipboard and notifications on supported operating systems |
 | Distribution | Version and configuration decisions | Install/launch and resource paths in the packaged build |
 
-Give each case a fresh fake bridge, record messages and remove listeners in teardown. Assert an error is surfaced rather than converted into a successful response. In the application harness, use a disposable profile and temporary files, close all windows and stop the process even after failure.
+Give each case a fresh fake bridge. Record messages and remove listeners in teardown. Assert that the renderer receives an error when IPC fails. In the app test, use a temporary profile and files. Close every window and stop the process even after a failure.
 
 For a broken IPC flow, capture sanitized channel, request ID and process-side error to distinguish an absent listener from a rejected handler or renderer update failure. A successful mocked channel is not proof of the production preload or packaging configuration.
 

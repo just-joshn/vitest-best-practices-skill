@@ -11,6 +11,6 @@ test('calculates a total', () => {
 })
 ```
 
-Run `npx vitest` for watch mode or `npx vitest run` for a single CI run. Narrow a failure with `npx vitest run path/to/file.test.ts` and `-t 'calculates a total'`; then rerun the whole relevant suite. If no tests are found, check the working directory, file suffix, and [include configuration](https://vitest.dev/config/include).
+Run `npx vitest` for watch mode or `npx vitest run` for a single CI run. Narrow a failure with `npx vitest run path/to/file.test.ts` and `-t 'calculates a total'`. Then rerun the whole relevant suite. If no tests are found, check the working directory, file suffix, and [include configuration](https://vitest.dev/config/include).
 
-Choose Node for pure logic, a DOM emulator only when appropriate, or [Browser Mode](https://vitest.dev/guide/browser/) for real-browser behavior. Browser Mode runs test modules in the browser; it is not automatically a full deployed-application E2E runner. See [test architecture](../architecture/test-architecture.md) and [configuration](configuration.md).
+Choose Node for pure logic, a DOM emulator only when appropriate, or [Browser Mode](https://vitest.dev/guide/browser/) for real-browser behavior. Browser Mode runs test modules in the browser. It is not automatically a full deployed-application E2E runner. See [test architecture](../architecture/test-architecture.md) and [configuration](configuration.md).

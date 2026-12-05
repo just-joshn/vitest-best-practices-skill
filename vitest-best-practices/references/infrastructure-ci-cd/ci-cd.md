@@ -2,14 +2,14 @@
 
 1. Use a supported Node version, a lockfile-based clean install, and the same Vitest/configuration as local development. Run `npx vitest run` for a single non-watch run and preserve its exit status.
 2. For Browser Mode install the selected provider and its browser/system dependencies, configure an instance and use headless mode where supported. Node tests do not need a browser; jsdom is not a real browser. See [Browser Mode](https://vitest.dev/guide/browser/).
-3. Publish test reports and relevant failure artifacts even when tests fail; restrict access and retention because logs/screenshots can contain secrets. Do not expose secrets to untrusted test code.
-4. Add shards only when worthwhile; upload each blob and merge after all shards. Keep full-suite runs alongside selective runs. See [sharding](parallel-sharding.md), [reporting](reporting.md) and [coverage](test-coverage.md).
+3. Publish test reports and relevant failure artifacts even when tests fail. Restrict access and retention because logs and screenshots can contain secrets. Do not expose secrets to untrusted test code.
+4. Add shards only when worthwhile. Upload each blob and merge after all shards finish. Keep full-suite runs alongside selective runs. See [sharding](parallel-sharding.md), [reporting](reporting.md) and [coverage](test-coverage.md).
 
 Provider setup, caching and artifact syntax belong to the CI provider; this guide intentionally supplies no provider-specific templates. Sources: [CLI](https://vitest.dev/guide/cli), [reporters](https://vitest.dev/guide/reporters), [performance](https://vitest.dev/guide/improving-performance).
 
 ## Job and artifact ordering
 
-1. Check out the intended revision, make any needed Git base available, select Node, and install dependencies from the lockfile. Cache downloads using the provider's cache mechanism; a cache is an optimization, not a substitute for installation.
+1. Check out the intended revision, make any needed Git base available, select Node, and install dependencies from the lockfile. Cache downloads using the provider's cache mechanism. Install dependencies even when a cache is available.
 2. Prepare only the services and browser dependencies required by the selected projects. Wait for readiness and supply non-production credentials with appropriate permissions.
 3. Run `npx vitest run` with the intended reporters and optional coverage. Preserve the command's status independently from artifact collection.
 4. Collect JUnit, coverage, logs and configured browser artifacts after both success and failure. Use the actual configured paths and review retention and access.

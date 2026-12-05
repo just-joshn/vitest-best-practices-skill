@@ -1,8 +1,8 @@
 # Upload and download
 
-Cover file type, size and count rules, empty files, error feedback, retry and cancellation using controlled in-memory data. For generated downloads, verify the intended name, MIME type and contents at the application's boundary; avoid relying solely on the presence of a button.
+Cover file type, size and count rules, empty files, error feedback, retry and cancellation using controlled in-memory data. For generated downloads, verify the intended name, MIME type and contents at the application's boundary. Avoid relying solely on the presence of a button.
 
-Use a browser integration harness to prove actual file chooser selection, browser download events, authentication and native drag-and-drop. A constructed `File` or mocked network response tests the application logic, not the browser's download manager. See [file operations](file-operations.md) for isolated file cleanup.
+Use browser integration tests for file chooser selection, download events, authentication, and native drag-and-drop. Use a constructed `File` or mocked response for app logic. See [file operations](file-operations.md) for isolated file cleanup.
 
 ## Transfer matrix
 
@@ -15,7 +15,7 @@ Use a browser integration harness to prove actual file chooser selection, browse
 | Retry | First attempt fails, second succeeds | Correct attempt count and one final successful result |
 | Download | Success, empty content, failed request | Intended filename, MIME type and exact bytes or an actionable error |
 
-Use synthetic small files and a controlled transfer boundary; inspect both request and resulting state. Reset selection and revoke any object URLs or cancel outstanding work during cleanup. If testing a generated file on disk, use a unique temporary directory and remove only that directory.
+Use small synthetic files and a controlled transfer boundary. Inspect both request and resulting state. Reset selection and revoke any object URLs or cancel outstanding work during cleanup. If testing a generated file on disk, use a unique temporary directory and remove only that directory.
 
 For example, validate a size boundary without involving a native chooser:
 
@@ -30,6 +30,6 @@ test('rejects an oversized upload before submission', () => {
 })
 ```
 
-Independently exercise native chooser, multi-file and drag-and-drop input, authenticated download, response headers and actual saved content in a browser harness. When a download check fails, distinguish no response, an error response, incorrect headers and incorrect bytes; a clicked button is not transfer evidence.
+In browser integration, test native file selection, multi-file input, drag-and-drop, and authenticated downloads. Check the response headers and saved bytes. On failure, check whether the request got a response, whether it succeeded, and where the headers or bytes differ.
 
 Sources: [component testing](https://vitest.dev/guide/browser/component-testing), [mocking requests](https://vitest.dev/guide/mocking/requests).

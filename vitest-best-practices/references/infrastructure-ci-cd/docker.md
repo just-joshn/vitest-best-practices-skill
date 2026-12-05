@@ -2,9 +2,9 @@
 
 Use a reproducible image with a supported Node runtime and install the project's locked dependencies inside the container. Run `npx vitest run`, propagate its exit code, and export report and coverage directories to the CI artifact collector. Avoid copying host-built native dependencies across operating systems.
 
-Browser Mode additionally needs the configured provider, browser binaries and required OS libraries; install them for that provider and image. A Node or jsdom suite does not automatically need a browser image. Configure service addresses for the container network and wait for application dependencies to become ready; do not assume the host's `localhost` is reachable from the test container.
+Browser Mode needs the configured provider, browser binaries and required OS libraries. Install them for that provider and image. A Node or jsdom suite does not automatically need a browser image. Configure service addresses for the container network and wait for application dependencies to become ready. Do not assume the host's `localhost` is reachable from the test container.
 
-Pin environment and browser versions for consistent visual snapshots. Failure screenshots and reports may contain sensitive data; control access and retention. This guidance does not prescribe a Dockerfile or claim an official Vitest image.
+Pin environment and browser versions for consistent visual snapshots. Failure screenshots and reports may contain sensitive data. Control access and retention.
 
 Sources: [getting started](https://vitest.dev/guide/), [browser setup](https://vitest.dev/guide/browser/), [visual regression](https://vitest.dev/guide/browser/visual-regression-testing).
 

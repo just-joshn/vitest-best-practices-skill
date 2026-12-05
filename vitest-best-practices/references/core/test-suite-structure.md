@@ -16,6 +16,6 @@ describe('discount', () => {
 })
 ```
 
-Use pure Node tests for rules, browser component tests for interactive UI, and real-service integration tests for contracts. Keep a separate full-stack E2E layer for navigation and deployment wiring; running a component in Browser Mode does not itself validate these. Give each external-data test its own namespace and cleanup. Do not test an error path only by mocking the behavior you intend to verify. See [test architecture](../architecture/test-architecture.md), [data](test-data.md), and [filtering](test-tags.md).
+Use pure Node tests for rules, browser component tests for interactive UI, and real-service integration tests for contracts. Keep separate full-stack E2E tests for navigation and deployed service integration. Running a component in Browser Mode does not itself validate these. Give each external-data test its own namespace and cleanup. Do not test an error path only by mocking the behavior you intend to verify. See [test architecture](../architecture/test-architecture.md), [data](test-data.md), and [filtering](test-tags.md).
 
 Sources: [writing tests](https://vitest.dev/guide/learn/writing-tests), [test.each](https://vitest.dev/api/test#test-each), [environments](https://vitest.dev/guide/environment).

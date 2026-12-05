@@ -1,6 +1,6 @@
 # Drag and drop
 
-Test reorder and move logic independently with examples for same-list, cross-list, invalid target and unchanged position. In a browser component test, verify the resulting visible order and keyboard-accessible alternative; clean up rendered state after each test.
+Test reorder and move logic independently with examples for same-list, cross-list, invalid target and unchanged position. In a browser component test, verify the resulting visible order and keyboard-accessible alternative. Clean up rendered state after each test.
 
 Native drag events, file drops, touch gestures, cross-frame dragging and pointer fidelity need tests in the actual browser/device environment. A direct state update proves domain behavior, not an end-to-end drag.
 

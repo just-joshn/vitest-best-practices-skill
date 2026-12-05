@@ -1,6 +1,6 @@
 # API testing
 
-Test request construction and response handling at an injected client boundary. Assert status, relevant headers and decoded body separately, including invalid input and authorization failures. Seed and clean isolated data for real integration tests; use unique records when tests run concurrently. A mocked response proves client behavior, not that a deployed server implements the contract.
+Test request construction and response handling at an injected client boundary. Assert status, relevant headers and decoded body separately, including invalid input and authorization failures. Seed and clean isolated data for real integration tests. Use unique records when tests run concurrently. A mocked response proves client behavior, not that a deployed server implements the contract.
 
 ```ts example=node
 import { expect, test, vi } from 'vitest'

@@ -1,8 +1,8 @@
 # Migrating from Jest
 
-Start with a small suite and run both runners while comparing behavior. Import `test`, `expect` and `vi` from `vitest`, or intentionally enable globals; Vitest does not enable them by default. Translate Jest configuration to Vitest/Vite configuration rather than copying it wholesale.
+Start with a small suite and run both runners while comparing behavior. Import `test`, `expect` and `vi` from `vitest`, or intentionally enable globals. Vitest does not enable globals by default. Translate Jest configuration to Vitest/Vite configuration rather than copying it wholesale.
 
-Audit module mocking: `vi.mock` is hoisted, and a `__mocks__` file is not automatically used without a mock call unless configured in setup. Check factory default exports, `vi.importActual`, ESM behavior and setup-file imports. Vitest's `mockReset` restores the original implementation passed to `vi.fn`, unlike Jest's empty reset behavior. Replace callback-style `done` tests with awaited promises.
+Audit module mocking. `vi.mock` is hoisted, and a `__mocks__` file is not automatically used without a mock call unless configured in setup. Check factory default exports, `vi.importActual`, ESM behavior and setup-file imports. Vitest's `mockReset` restores the original implementation passed to `vi.fn`, while Jest resets it to an empty implementation. Replace callback-style `done` tests with awaited promises.
 
 ```ts example=node
 import { expect, test, vi } from 'vitest'

@@ -4,10 +4,10 @@ Consult the [migration guide](https://vitest.dev/guide/migration) for every majo
 
 For v4 to v5 in particular:
 
-- Await asynchronous assertions: unawaited assertions now fail rather than merely warn.
+- Await asynchronous assertions. Unawaited assertions now fail rather than merely warn.
 - Replace removed `test.sequential`/`describe.sequential` with `{ concurrent: false }` where needed.
 - Browser locators are exact by default; `toHaveTextContent` is exact and partial or regex matching uses `toMatchTextContent`.
-- Reports and attachments moved under `.vitest`; JSON/JUnit now default to files. Update CI upload and parsing paths; blob reports also moved.
+- Reports and attachments moved under `.vitest`. JSON and JUnit now default to files, and blob reports also moved. Update CI upload and parsing paths.
 - Recheck coverage include/exclude matching and per-glob thresholds. Config files are no longer searched for in parent directories.
 - `browser.api` is replaced by top-level `api`; provider package support also changed. Check the installed provider and its migration notes.
 
@@ -32,4 +32,4 @@ Sources: [v5 migration](https://vitest.dev/guide/migration), [browser mode](http
 | Coverage changes without test changes | Inspect project-root-relative include/exclude matching and glob-specific `perFile` thresholds. |
 | Config or browser server fails to start | Check config discovery and the `browser.api` to top-level `api` migration, as well as provider support. |
 
-Use the migration guide for the exact old-to-new semantics and configuration templates; do not blindly rename options across versions. Keep a rollback path through the lockfile and version control, and document intentional test or report changes.
+Use the migration guide for the exact old-to-new semantics and configuration templates. Check option behavior before renaming options across versions. Keep a rollback path through the lockfile and version control, and document intentional test or report changes.

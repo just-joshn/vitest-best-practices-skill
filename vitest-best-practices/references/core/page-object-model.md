@@ -1,10 +1,10 @@
 # Page and component objects
 
-For repeated Browser Mode interactions, a small component object or factory can group locators and intent-revealing actions. Keep setup and cleanup in fixtures, not the object; keep behavior assertions in tests when possible. Start inline, extract only repeated or complex interactions, and compose focused objects rather than building a giant base class. Expose locators when tests need different assertions.
+For repeated Browser Mode interactions, a small component object or factory can group locators and actions named for their purpose. Keep setup and cleanup in fixtures, not the object. Keep behavior assertions in tests when possible. Start inline, extract only repeated or complex interactions, and compose focused objects rather than building a giant base class. Expose locators when tests need different assertions.
 
-In Vitest Browser Mode the `page` imported from `vitest/browser` exposes locator APIs, not Playwright Test's navigable `Page`. A component object encapsulates a mounted component; it does not turn a component test into a cross-page end-to-end test. Choose a dedicated E2E tool when full navigation, multiple browser contexts, or deployed-app orchestration is required.
+In Vitest Browser Mode the `page` imported from `vitest/browser` exposes locator APIs, not Playwright Test's navigable `Page`. A component object groups interactions with a mounted component. It does not turn a component test into a cross-page end-to-end test. Choose a dedicated E2E tool when full navigation, multiple browser contexts, or deployed-app orchestration is required.
 
-If a helper hides unrelated assertions or creates persistent test data, failures become hard to diagnose and teardown can leak. Keep object instances per test; use [fixtures](fixtures-hooks.md) for lifetime and [locator strategy](locators.md) for selector choices. See [pattern comparison](../architecture/pom-vs-fixtures.md).
+If a helper hides unrelated assertions or creates persistent test data, failures become hard to diagnose and teardown can leave data behind. Keep object instances per test. Use [fixtures](fixtures-hooks.md) to manage their lifetime and [locator strategy](locators.md) for selector choices. See [pattern comparison](../architecture/pom-vs-fixtures.md).
 
 ## Extract a repeated interaction
 

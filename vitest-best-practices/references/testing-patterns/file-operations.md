@@ -1,6 +1,6 @@
 # File operations
 
-Test filename selection, content encoding, validation and error handling independently of a native file chooser. In Node, use a unique temporary directory for file-system integration and remove it in `finally`; do not clean arbitrary shared paths.
+Test filename selection, content encoding, validation and error handling independently of a native file chooser. In Node, use a unique temporary directory for file-system integration and remove it in `finally`. Do not clean arbitrary shared paths.
 
 ```ts example=node
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
@@ -20,8 +20,8 @@ test('writes and reads a file', async () => {
 })
 ```
 
-Native chooser and browser download behavior require an appropriate browser integration harness; see [upload and download](file-upload-download.md).
+Native chooser and browser download behavior require browser integration tests. See [upload and download](file-upload-download.md).
 
-Also cover empty and Unicode content, duplicate names, invalid inputs, read/write failures and partial operations. Assert exact bytes or decoded text as appropriate, not just existence. Allocate a fresh directory per case and ensure cleanup runs on failure; don't assume tests executing concurrently can share a filename. Real file permissions and platform-specific filename behavior require checks on the target operating systems.
+Also cover empty and Unicode content, duplicate names, invalid inputs, read/write failures and partial operations. Assert exact bytes or decoded text as appropriate, not just existence. Allocate a fresh directory per case and ensure cleanup runs on failure. Do not assume tests executing concurrently can share a filename. Real file permissions and platform-specific filename behavior require checks on the target operating systems.
 
 Sources: [test lifecycle hooks](https://vitest.dev/api/hooks), [file-system mocking](https://vitest.dev/guide/mocking/file-system).

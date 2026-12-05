@@ -1,8 +1,8 @@
 # Accessibility
 
-Use Browser Mode to exercise the rendered interface, not only component state. Check accessible names, roles, keyboard operation, focus movement and restoration, and relevant ARIA state after each interaction. Include validation errors and dynamic announcements. An automated scan supplements, rather than replaces, keyboard and assistive-technology review.
+Use Browser Mode to test the rendered interface. Check accessible names, roles, keyboard operation, focus changes, and ARIA state after each interaction. Include validation errors and dynamic announcements. Pair automated scans with keyboard and assistive technology checks.
 
-Use semantic locators and retryable browser assertions; install and configure any separate accessibility scanner according to that tool's documentation. A passing unit or locator test is not a conformance certification.
+Use semantic locators and retryable browser assertions. Install and configure any separate accessibility scanner according to that tool's documentation. A passing unit or locator test is not a conformance certification.
 
 ## Scenario matrix
 
@@ -15,8 +15,8 @@ Use semantic locators and retryable browser assertions; install and configure an
 | Navigation | Skip link reaches main content and headings and landmarks identify the page structure |
 | Preferences | Content remains usable with reduced motion and high-contrast settings where supported |
 
-Mount a fresh interface with deterministic data, navigate using keyboard interactions, and assert observable focus and semantic state after each step. Run a scanner on meaningful states including open dialogs and validation errors; review violations with their affected nodes, not just the aggregate count. Clean up the mounted tree and any global listeners.
+Mount a fresh interface with fixed data. Navigate with the keyboard and check focus and ARIA state after each step. Run the scanner with dialogs open and validation errors visible. Review the affected elements for each violation. Clean up the mounted tree and global listeners.
 
-The integration lane checks whole-page composition, actual keyboard paths across routes and representative browser/assistive-technology combinations. Automated checks cannot establish the quality of announcements or the usability of a focus order. When a locator fails, inspect the rendered role and accessible name before replacing it with a less meaningful selector.
+Integration tests check whole-page composition, keyboard paths across routes and representative browser and assistive-technology combinations. Automated checks cannot establish the quality of announcements or the usability of a focus order. When a locator fails, inspect the rendered role and accessible name before replacing it with a less meaningful selector.
 
 Sources: [component accessibility](https://vitest.dev/guide/browser/component-testing#testing-accessibility), [locators](https://vitest.dev/api/browser/locators), [browser assertions](https://vitest.dev/api/browser/assertions).

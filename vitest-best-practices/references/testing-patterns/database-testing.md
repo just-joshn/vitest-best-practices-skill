@@ -1,6 +1,6 @@
 # Database boundaries
 
-Separate pure mapping and validation tests from database integration tests. For integration, provision a dedicated disposable test database, apply the same schema setup as the application, seed only the records needed by each case, and verify persisted results and failure paths. Isolate concurrent tests and clean up in `finally` or fixtures; never point destructive cleanup at a shared or production database.
+Separate pure mapping and validation tests from database integration tests. For integration, provision a dedicated disposable test database, apply the same schema setup as the application, seed only the records needed by each case, and verify persisted results and failure paths. Isolate concurrent tests and clean up in `finally` or fixtures. Never point destructive cleanup at a shared or production database.
 
 Vitest provides lifecycle hooks and fixtures, not a database or a transaction-isolation guarantee. Connection, transaction, migration and server behavior require the database driver's own documentation and a real integration environment.
 
@@ -15,7 +15,7 @@ Vitest provides lifecycle hooks and fixtures, not a database or a transaction-is
 | Concurrency | Independent connections update the same record | Documented conflict or isolation behavior, without lost data |
 | Migration | Create an older disposable schema, migrate, then query representative data | Schema and data are usable after migration |
 
-Choose an isolated database or schema per test or worker, apply migrations, seed only known records, and close connections and clean up in a failure-safe teardown. Transactions are useful for isolation only when every relevant operation participates; background jobs and separate connections can escape a rollback. Guard cleanup by validating the target is a disposable test resource, never by assuming the connection string is safe.
+Choose an isolated database or schema per test or worker, apply migrations, seed only known records, and close connections and clean up in a failure-safe teardown. Transactions are useful for isolation only when every relevant operation participates. Background jobs and separate connections can escape a rollback. Before cleanup, validate that the target is a disposable test resource. Do not assume the connection string is safe.
 
 Use the real target database engine for constraint, migration, transaction and concurrency checks. If a test leaks data, inspect connection ownership and transaction boundaries before expanding cleanup. Keep sanitized schema version, record IDs and error codes for diagnostics.
 

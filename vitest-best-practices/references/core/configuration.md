@@ -1,13 +1,13 @@
 # Configuring Vitest
 
-Start with [configuration](https://vitest.dev/config/) and the project's existing Vite configuration; Vitest reads `vite.config` unless a separate Vitest config takes precedence. Put runner options under `test` and use `defineConfig` from `vitest/config`. A separate config may need an explicit Vite config merge to retain application plugins and aliases; see the [configuring guide](https://vitest.dev/config/).
+Start with [configuration](https://vitest.dev/config/) and the project's existing Vite configuration. Vitest reads `vite.config` unless a separate Vitest config takes precedence. Put runner options under `test` and use `defineConfig` from `vitest/config`. A separate config may need an explicit Vite config merge to retain application plugins and aliases. See the [configuring guide](https://vitest.dev/config/).
 
 | Need | Setting | Diagnostic |
 | --- | --- | --- |
 | Find test files | `include`, `exclude` | A wrong glob silently removes coverage. |
-| Runtime | `environment` or `browser` | Node has no browser DOM; jsdom is not a real browser. |
+| Runtime | `environment` or `browser` | Node has no browser DOM. jsdom is not a real browser. |
 | Per-file initialization | `setupFiles` | Runs before each test file, not once globally. |
-| Shared service | `globalSetup` | Separate scope; use `provide`/`inject` for serializable values. |
+| Shared service | `globalSetup` | Runs in a separate scope. Use `provide` and `inject` for serializable values. |
 | CI safety | `allowOnly: false` | Focused tests should not silently suppress the suite. |
 | Different environments | `projects` | Check inheritance and duplicate includes. |
 

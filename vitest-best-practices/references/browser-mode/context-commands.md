@@ -2,9 +2,9 @@
 
 The `page`, `userEvent`, `commands`, `server`, and `cdp` exports come from `vitest/browser`. `page` operates in the test iframe and is **not** Playwright's server-side Page; use DOM APIs directly in the browser rather than `page.evaluate`. `page.viewport(width, height)` resizes the test iframe. See [context API](https://vitest.dev/api/browser/context).
 
-Built-in commands handle test-file access; custom commands run on the server, are registered in browser configuration and called from tests with serializable arguments. Validate inputs and limit exposed filesystem operations: commands are a security boundary. A Playwright custom command can access provider page, frame, iframe and browser context; WebdriverIO commands have their own context and frame-switching semantics. Do not assume a command works across providers without a provider check. See [custom commands and security](https://vitest.dev/api/browser/commands#custom-commands).
+Built-in commands handle test-file access. Custom commands run on the server, are registered in browser configuration and called from tests with serializable arguments. Validate inputs and limit filesystem operations exposed by commands. A Playwright custom command can access provider page, frame, iframe and browser context. WebdriverIO commands have their own context and frame-switching semantics. Check the provider before using a provider-specific command. See [custom commands and security](https://vitest.dev/api/browser/commands#custom-commands).
 
-CDP is only available with Playwright and Chromium; don't make it a cross-browser abstraction. `page.frameLocator` is Playwright-only and cross-origin assertion restrictions apply; see [frames](../browser-apis/iframes.md).
+CDP is only available with Playwright and Chromium. `page.frameLocator` is Playwright-only and cross-origin assertion restrictions apply. See [frames](../browser-apis/iframes.md).
 
 ## Choose the boundary
 

@@ -1,6 +1,6 @@
 # Snapshot testing
 
-Snapshot a small, stable value when reviewing its complete representation adds value. Keep focused assertions for important behavior, and inspect the diff before updating snapshots; a snapshot update is not proof of correctness. Inline snapshots are convenient for short output; file snapshots are suited to larger representations.
+Snapshot a small, stable value when reviewing its complete representation adds value. Keep focused assertions for important behavior. Inspect the diff before updating snapshots. A snapshot update is not proof of correctness. Use inline snapshots for short output and file snapshots for larger representations.
 
 ```ts example=node
 import { expect, test } from 'vitest'

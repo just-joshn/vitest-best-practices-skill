@@ -1,6 +1,6 @@
 # Locators
 
-Choose role and accessible name first, then label, text or a deliberate test ID. Scope to a meaningful container; disambiguate duplicate controls rather than selecting fragile CSS classes or positional indices. Locators are lazy and re-resolve after re-render. `getByLabelText` is Vitest's spelling, not Playwright's `getByLabel`. See [locators](https://vitest.dev/api/browser/locators).
+Start with role and accessible name, then try the label, visible text, or a stable test ID. Scope duplicate controls to their dialog, region, or list item. A locator finds the current element after a re-render. Use `getByLabelText` in Vitest and `getByLabel` in Playwright. See [locators](https://vitest.dev/api/browser/locators).
 
 ```ts example=browser
 import { expect, test } from 'vitest'

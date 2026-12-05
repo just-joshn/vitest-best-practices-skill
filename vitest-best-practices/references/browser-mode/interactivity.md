@@ -1,6 +1,6 @@
 # Browser interactivity
 
-Use locator actions or `userEvent` from `vitest/browser`; await them and assert the resulting user-visible state. Driver-backed providers perform real browser interactions; preview simulates them. `fill` sets a value efficiently; `type` is for per-key behavior, and `keyboard`/`tab` cover focus and shortcuts. See [interactivity](https://vitest.dev/api/browser/interactivity).
+Use locator actions or `userEvent` from `vitest/browser`. Await them and assert the resulting user-visible state. Driver-backed providers perform real browser interactions; preview simulates them. Use `fill` to set a value and `type` for per-key behavior. Use `keyboard` and `tab` for focus and shortcuts. See [interactivity](https://vitest.dev/api/browser/interactivity).
 
 ```ts example=browser
 import { expect, test } from 'vitest'
@@ -37,4 +37,4 @@ test('clicking updates the status', async () => {
 | Native select | `selectOptions` | Selected value and its effect; use normal clicks for a custom listbox. |
 | Upload, drag or pointer | Provider-supported action | Resulting UI and cleanup; check the provider limitations before debugging application code. |
 
-If an action times out, inspect whether the locator has one matching, actionable element, whether it is visible and whether an overlay or asynchronous render blocks it. Check [Trace View](traces.md) rather than inserting sleeps. A successful click alone is not proof of the desired state; follow it with a retrying assertion. Keep keyboard and pointer state in mind when tests interact with hover or held modifiers. See the [official interactivity examples](https://vitest.dev/api/browser/interactivity) for supported options and provider-specific behavior.
+If an action times out, inspect whether the locator has one matching, actionable element, whether it is visible and whether an overlay or asynchronous render blocks it. Check [Trace View](traces.md) rather than inserting sleeps. Follow a click with a retrying assertion for the desired state. Check keyboard and pointer state when tests interact with hover or held modifiers. See the [official interactivity examples](https://vitest.dev/api/browser/interactivity) for supported options and provider-specific behavior.

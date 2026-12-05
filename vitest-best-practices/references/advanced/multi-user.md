@@ -1,6 +1,6 @@
 # Multiple users and collaboration
 
-Model separate users explicitly and give each independent state. Test role decisions, conflicting edits and ordering of updates at the application boundary; assert both participants' resulting states and clean all fixtures. For asynchronous work await the actual completion condition instead of a fixed delay.
+Model separate users explicitly and give each independent state. Test role decisions, conflicting edits and ordering of updates at the application boundary. Assert both participants' resulting states and clean all fixtures. For asynchronous work, await the actual completion condition instead of a fixed delay.
 
 ```ts example=node
 import { expect, test } from 'vitest'
@@ -24,8 +24,8 @@ This checks an optimistic-lock decision, not real concurrency, transport, shared
 | Presence | Join, disconnect, reconnect | Presence appears, disappears, and returns without duplicate entries |
 | Messaging | Deliver, duplicate, or fail a message | Sender gets accurate pending/failure state; recipient sees one ordered message |
 
-Give each participant separate state, synthetic identity and client; use an explicit barrier or controlled promises to choose the order of operations. Await acknowledgements or observable state, not a sleep. Close subscriptions and reset fixtures even when an assertion fails.
+Give each participant separate state, a synthetic identity and a client. Use an explicit barrier or controlled promises to choose the order of operations. Await acknowledgements or observable state, not a sleep. Close subscriptions and reset fixtures even when an assertion fails.
 
-For integration, create independent accounts and clients against a disposable shared backend, verify authorization on the server, and exercise actual concurrent writes, transport reconnect and persistence. Record user IDs, document version and sanitized event sequence when diagnosing missing updates; check whether the event was emitted, transported, received and applied before blaming timing.
+For integration, create independent accounts and clients against a disposable shared backend, verify authorization on the server, and exercise actual concurrent writes, transport reconnect and persistence. When diagnosing missing updates, record user IDs, document version and the sanitized event sequence. Check whether the event was emitted, transported, received and applied.
 
 Sources: [concurrent tests](https://vitest.dev/api/test#test-concurrent), [fixtures](https://vitest.dev/guide/test-context#extend-test-context).

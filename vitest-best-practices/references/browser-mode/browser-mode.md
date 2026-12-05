@@ -4,7 +4,7 @@ Use Browser Mode for component behavior depending on real DOM, layout, CSS or br
 
 ## Setup
 
-Run `npx vitest init browser` or follow [manual installation and configuration](https://vitest.dev/guide/browser/#manual-installation): install `vitest` and the chosen provider, enable `test.browser.enabled`, set `provider` to the imported provider factory, and declare browser `instances` with names. Install the corresponding browsers and OS dependencies in CI; enable `headless` for unattended runs. For TypeScript configuration see [browser assertions](https://vitest.dev/api/browser/assertions): `vitest/browser` must be referenced for matcher types.
+Run `npx vitest init browser` or follow [manual installation and configuration](https://vitest.dev/guide/browser/#manual-installation). For manual setup, install `vitest` and the chosen provider, enable `test.browser.enabled`, set `provider` to the imported provider factory, and declare browser `instances` with names. Install the corresponding browsers and OS dependencies in CI. Enable `headless` for unattended runs. Reference `vitest/browser` for TypeScript matcher types. See [browser assertions](https://vitest.dev/api/browser/assertions).
 
 | Provider | Browser names | Important tradeoff |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ Run `npx vitest init browser` or follow [manual installation and configuration](
 
 See [provider setup and browser names](https://vitest.dev/guide/browser/#browser-option-types) and [headless mode](https://vitest.dev/guide/browser/#headless). Prefer a driver provider even locally. Tests run in the browser, not Node; importing Node-only modules into the test is not a substitute for a server-side command. Browser APIs may require secure contexts or permissions. Avoid blocking `alert`, `confirm`, and `prompt`: see [limitations](https://vitest.dev/guide/browser/#limitations).
 
-The pinned v5 migration guide says WebdriverIO moved to the community and users should update to the new package; the [provider page](https://vitest.dev/config/browser/webdriverio) still names `@vitest/browser-webdriverio`. Check the linked [community repository](https://github.com/vitest-community/vitest-webdriverio) for the package/version compatible with your installed Vitest; do not assume the older installation snippet settles the transition. Report provider-specific issues there.
+The pinned v5 migration guide says WebdriverIO moved to the community and users should update to the new package. The [provider page](https://vitest.dev/config/browser/webdriverio) still names `@vitest/browser-webdriverio`. Check the [community repository](https://github.com/vitest-community/vitest-webdriverio) for the package and version compatible with your installed Vitest. Report provider-specific issues there.
 
 ## Diagnose setup failures
 
@@ -26,4 +26,4 @@ The pinned v5 migration guide says WebdriverIO moved to the community and users 
 | Node module unavailable in a browser test | Move necessary server work to a narrowly scoped [command](https://vitest.dev/api/browser/commands), rather than treating the iframe as Node. |
 | Types missing for browser matchers | Check the [assertion type setup](https://vitest.dev/api/browser/assertions); ensure the test is included by the project's TypeScript configuration. |
 
-For whole-app navigation, multiple independent users, native mobile behavior or untrusted external origins, use a dedicated E2E/device harness. Do not assume Vitest's `page` is Playwright's.
+Use dedicated E2E or device tests for whole-app navigation, independent user sessions, native mobile behavior, or untrusted external origins. Vitest's `page` controls the test iframe.

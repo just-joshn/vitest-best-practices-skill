@@ -1,10 +1,10 @@
 # Projects and setup dependencies
 
-Vitest [projects](https://vitest.dev/guide/projects) group tests under different configurations in one runner, e.g. Node unit tests and real-browser component tests. Define distinct names and deliberate include patterns under `test.projects`, then select with `npx vitest run --project unit`. Repeated `--project` flags select multiple projects.
+Vitest [projects](https://vitest.dev/guide/projects) group tests under different configurations in one runner, such as Node unit tests and real-browser component tests. Define distinct names and deliberate include patterns under `test.projects`, then select with `npx vitest run --project unit`. Repeated `--project` flags select multiple projects.
 
-Vitest projects are **not** Playwright setup projects: do not copy Playwright's project `dependencies`, `teardown`, or storage-state setup pattern. For a shared prerequisite use [globalSetup](global-setup.md); use per-test fixtures for isolated state, and orchestrate genuinely ordered separate commands externally when necessary. Keep contract tests for any serialized artifacts.
+Do not copy Playwright's project `dependencies`, `teardown`, or storage-state setup pattern into Vitest projects. For a shared prerequisite use [globalSetup](global-setup.md). Use per-test fixtures for isolated state. When separate commands must run in order, orchestrate them externally. Keep contract tests for any serialized artifacts.
 
-Inline projects inherit the root config by default in Vitest 5; `extends: false` disables this. Root `globalSetup` is not inherited into each inline project because it already runs at the root. File/directory project configs do not automatically inherit root options. Root-only options include reporters and coverage. The root config is not itself a test project unless included. Verify includes to avoid tests running twice or not at all; inspect resolution with `DEBUG=vitest:projects npx vitest run`. Project roots do not automatically change `process.cwd()`.
+Inline projects inherit the root config by default in Vitest 5. `extends: false` disables this. Root `globalSetup` is not inherited into each inline project because it already runs at the root. File/directory project configs do not automatically inherit root options. Root-only options include reporters and coverage. The root config is not itself a test project unless included. Verify includes to avoid tests running twice or not at all. Inspect resolution with `DEBUG=vitest:projects npx vitest run`. Project roots do not automatically change `process.cwd()`.
 
 ## Split a mixed suite
 

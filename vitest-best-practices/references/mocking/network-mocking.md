@@ -1,6 +1,6 @@
 # Mock requests at the protocol boundary
 
-[Vitest's Mocking Requests guide](https://vitest.dev/guide/mocking/requests) recommends Mock Service Worker (MSW) for HTTP, GraphQL, and WebSocket interception. Use the real client when testing its request construction, response parsing, or error handling. Use a typed `vi.fn` dependency when the transport is irrelevant to the test. Use a test server if you need to verify the real server contract; a simulated response cannot prove it.
+[Vitest's Mocking Requests guide](https://vitest.dev/guide/mocking/requests) recommends Mock Service Worker (MSW) for HTTP, GraphQL, and WebSocket interception. Use the real client when testing its request construction, response parsing, or error handling. Use a typed `vi.fn` dependency when the transport is irrelevant to the test. Use a test server if you need to verify the real server contract. A simulated response cannot prove it.
 
 ## Set up and isolate handlers
 
@@ -29,4 +29,4 @@ test('maps an unsuccessful response to degraded status', async () => {
 })
 ```
 
-Use [advanced network scenarios](../advanced/network-advanced.md) for request variants, and [WebSockets](../browser-apis/websockets.md) for streaming and reconnect cases. Check the provider boundary before porting a Playwright route, HAR, or browser-offline test.
+Use [advanced network scenarios](../advanced/network-advanced.md) for request variants, and [WebSockets](../browser-apis/websockets.md) for streaming and reconnect cases. Check what the browser provider supports before porting a Playwright route, HAR, or browser-offline test.

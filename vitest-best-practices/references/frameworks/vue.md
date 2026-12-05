@@ -1,8 +1,8 @@
 # Vue and Nuxt
 
-The documented `vitest-browser-vue` integration renders Vue components in Browser Mode, exposes locators and supports mount options, `rerender`, `unmount` and `emitted`. `/pure` does not register automatic cleanup. Pass required plugins and providers; assert on the rendered result of props, events, `v-model`, stores, slots and teleports rather than private component fields. See [Vue integration](https://vitest.dev/api/browser/vue).
+The documented `vitest-browser-vue` integration renders Vue components in Browser Mode, exposes locators and supports mount options, `rerender`, `unmount` and `emitted`. `/pure` does not register automatic cleanup. Pass required plugins and providers. Assert on the rendered result of props, events, `v-model`, stores, slots and teleports rather than private component fields. See [Vue integration](https://vitest.dev/api/browser/vue).
 
-Use real browser tests for focus, CSS and user interaction; keep pure composable logic in unit tests where practical. For Nuxt SSR, server routes, middleware and hydration, use a framework-aware integration or E2E harness in addition to component tests; a component rendered in the Vitest iframe does not prove server rendering or navigation. See [component testing](https://vitest.dev/guide/browser/component-testing).
+Use real browser tests for focus, CSS and user interaction. Keep pure composable logic in unit tests where practical. For Nuxt SSR, server routes, middleware and hydration, use framework-aware integration or E2E tests in addition to component tests. See [component testing](https://vitest.dev/guide/browser/component-testing).
 
 ## Setup and workflow
 

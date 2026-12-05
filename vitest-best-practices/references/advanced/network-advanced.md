@@ -1,8 +1,8 @@
 # Network boundaries
 
-Use injected clients or documented request mocking to test request headers and bodies, response transformations, error handling and conditional responses. Assert exactly which request was made and restore mock state after each case. For GraphQL, check both transport status and the response's error field; see [GraphQL](../testing-patterns/graphql-testing.md).
+Use injected clients or documented request mocking to test request headers and bodies, response transformations, error handling and conditional responses. Assert exactly which request was made and restore mock state after each case. For GraphQL, check both transport status and the response's error field. See [GraphQL](../testing-patterns/graphql-testing.md).
 
-Mocks cannot prove actual server compatibility, offline browser behavior, throttling or recorded-traffic replay. Exercise those in a controlled integration environment with an appropriate network-capable harness. See [network mocking](../mocking/network-mocking.md) for the Vitest approach.
+Use integration tests with a real server or a browser network tool to check server compatibility, offline behavior, throttling, or recorded-traffic replay. See [network mocking](../mocking/network-mocking.md) for the Vitest approach.
 
 ## Failure and transformation cases
 
@@ -39,6 +39,6 @@ test('retries a failed read once', async () => {
 })
 ```
 
-The integration lane must verify actual wire format, authorization, compatibility with the server, browser offline transitions and recovery. For throttling or recorded traffic use a suitable external harness and sanitize recordings; a replay can conceal stale server behavior, so retain live contract checks. Diagnose failures with sanitized method, status, request ID and attempt count, never authorization headers.
+Integration tests must verify actual wire format, authorization, compatibility with the server, browser offline transitions and recovery. For throttling or recorded traffic, use a suitable external tool and sanitize recordings. A replay can conceal stale server behavior, so retain live contract checks. Diagnose failures with sanitized method, status, request ID and attempt count, never authorization headers.
 
 Sources: [mocking requests](https://vitest.dev/guide/mocking/requests), [mock functions](https://vitest.dev/guide/mocking/functions).
