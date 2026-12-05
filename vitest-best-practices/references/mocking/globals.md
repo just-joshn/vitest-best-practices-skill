@@ -1,32 +1,22 @@
-<!-- Verbatim excerpts from the official Vitest documentation, v5.1.1 (https://github.com/vitest-dev/vitest/tree/161e25f663a838f6a30890f8a6827ff83ff1b3c7/docs).
-     Only this comment, the H1, the table of contents, and the "Source:" comments are generated. Every other line is copied from the docs.
-     Root-relative links (e.g. /api/vi) resolve against https://vitest.dev. Do not edit. Regenerate with scripts/build.mjs. -->
+# Stub globals and environment variables
 
-# Mocking Globals
+Use [`vi.stubGlobal`](https://vitest.dev/api/vi#vi-stubglobal) when code reads a browser capability or a runtime global that the environment does not implement. Use [`vi.stubEnv`](https://vitest.dev/api/vi#vi-stubenv) for a value read through `process.env` or `import.meta.env`. Restore stubs with `vi.unstubAllGlobals` and `vi.unstubAllEnvs`, or use the documented configuration options when appropriate.
 
-## Table of Contents
+```ts example=node
+import { afterEach, expect, test, vi } from 'vitest'
 
-1. Mocking Globals (guide/mocking/globals.md)
-
-<!-- Source: https://vitest.dev/guide/mocking/globals | docs/guide/mocking/globals.md -->
-
-# Mocking Globals
-
-You can mock global variables that are not present with `jsdom` or `node` by using [`vi.stubGlobal`](/api/vi#vi-stubglobal) helper. It will put the value of the global variable into a `globalThis` object.
-
-By default, Vitest does not reset these globals, but you can turn on the [`unstubGlobals`](/config/unstubglobals) option in your config to restore the original values after each test or call [`vi.unstubAllGlobals()`](/api/vi#vi-unstuballglobals) manually.
-
-```ts
-import { vi } from 'vitest'
-
-const IntersectionObserverMock = vi.fn(class {
-  disconnect = vi.fn()
-  observe = vi.fn()
-  takeRecords = vi.fn()
-  unobserve = vi.fn()
+afterEach(() => {
+  vi.unstubAllEnvs()
 })
 
-vi.stubGlobal('IntersectionObserver', IntersectionObserverMock)
+function chooseStorage() {
+  return process.env.VITEST_EXAMPLE_STORAGE === 'remote' ? 'remote' : 'memory'
+}
 
-// now you can access it as `IntersectionObserver` or `window.IntersectionObserver`
+test('chooses remote storage when requested', () => {
+  vi.stubEnv('VITEST_EXAMPLE_STORAGE', 'remote')
+  expect(chooseStorage()).toBe('remote')
+})
 ```
+
+If the application captures the value during module evaluation, stub before importing the application and use a fresh dynamic import when required. Stubbing a value does not validate the underlying browser capability. Use [Browser Mode](../browser-mode/browser-mode.md) when the real API is what you are testing.

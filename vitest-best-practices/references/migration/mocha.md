@@ -1,199 +1,31 @@
-<!-- Verbatim excerpts from the official Vitest documentation, v5.1.1 (https://github.com/vitest-dev/vitest/tree/161e25f663a838f6a30890f8a6827ff83ff1b3c7/docs).
-     Only this comment, the H1, the table of contents, and the "Source:" comments are generated. Every other line is copied from the docs.
-     Root-relative links (e.g. /api/vi) resolve against https://vitest.dev. Do not edit. Regenerate with scripts/build.mjs. -->
+# Migrating from Mocha, Chai and Sinon
 
-# Migrating from Mocha + Chai + Sinon
+Import Vitest APIs explicitly or enable globals. Replace Mocha `before`/`after` with `beforeAll`/`afterAll`. Retain per-test setup and cleanup. Vitest supports both Chai and Jest-style assertions. Replace Sinon spies/stubs with `vi.fn` and `vi.spyOn`, and restore spies and real timers after use.
 
-## Table of Contents
+```ts example=node
+import { expect, test, vi } from 'vitest'
 
-1. Migrating from Mocha + Chai + Sinon (guide/migration/mocha.md)
-   - Test Structure
-   - Assertions
-   - Spy/Mock Assertions
-   - Creating Spies and Mocks
-   - Stubbing Return Values
-   - Stubbing Implementations
-   - Restoring Spies
-   - Timers
-   - Key Differences
-
-<!-- Source: https://vitest.dev/guide/migration/mocha | docs/guide/migration/mocha.md -->
-
-# Migrating from Mocha + Chai + Sinon {#mocha-chai-sinon}
-
-Vitest provides excellent support for migrating from Mocha+Chai+Sinon test suites. While Vitest uses a Jest-compatible API by default, it also provides Chai-style assertions for spy/mock testing, making migration easier.
-
-## Test Structure
-
-Mocha and Vitest have similar test structures, but with some differences:
-
-```ts
-// Mocha
-describe('suite', () => {
-  before(() => { /* setup */ })
-  after(() => { /* teardown */ })
-  beforeEach(() => { /* setup */ })
-  afterEach(() => { /* teardown */ })
-
-  it('test', () => {
-    // test code
-  })
-})
-
-// Vitest - same structure works!
-import { afterAll, afterEach, beforeAll, beforeEach, describe, it } from 'vitest'
-
-describe('suite', () => {
-  beforeAll(() => { /* setup */ })
-  afterAll(() => { /* teardown */ })
-  beforeEach(() => { /* setup */ })
-  afterEach(() => { /* teardown */ })
-
-  it('test', () => {
-    // test code
-  })
+test('records a call', () => {
+  const save = vi.fn((value: string) => value.toUpperCase())
+  expect(save('hello')).toBe('HELLO')
+  expect(save).toHaveBeenCalledWith('hello')
 })
 ```
 
-## Assertions
+Check hook ordering and concurrency instead of assuming Mocha's execution model. Migrate one suite, compare assertions and side effects, then run the complete suite in the intended runtime.
 
-Vitest includes Chai assertions by default, so Chai assertions work without changes:
+Sources: [Mocha migration](https://vitest.dev/guide/migration/mocha), [hooks](https://vitest.dev/api/hooks), [parallelism](https://vitest.dev/guide/parallelism).
 
-```ts
-// Both Mocha+Chai and Vitest
-import { expect } from 'vitest' // or 'chai' in Mocha
+## Staged conversion
 
-expect(value).to.equal(42)
-expect(value).to.be.true
-expect(array).to.have.lengthOf(3)
-expect(obj).to.have.property('key')
-```
+Inventory test files, hooks, custom assertions, Sinon stubs, runtime setup and CI reporting. Choose a representative suite with async work and teardown. Run it under the old runner as a baseline. Translate its imports and hooks, configure the intended Vitest environment, then run `npx vitest run path/to/file.test.ts`. Compare assertions, side effects and failures before migrating more files.
 
-## Spy/Mock Assertions
+| Existing pattern | Migration question | Verification |
+| --- | --- | --- |
+| `before` and `after` | Should setup be suite-wide or per test? | Use the corresponding Vitest hooks and ensure cleanup runs on failure. |
+| Chai assertions | Does the assertion depend on a plugin or custom matcher? | Verify it is supported or port the extension; do not assume all plugins transfer. |
+| Sinon stub or spy | Is behavior or only call history required? | Use the appropriate `vi` mock or spy and restore it. |
+| Callback-style async test | Can completion be represented as a promise? | Return or await the promise, including rejection assertions. |
+| Shared fixture | Can simultaneous files mutate the same data? | Use independent resources; compare normal and `--no-file-parallelism` runs. |
 
-Vitest provides **Chai-style assertions** for spies and mocks, allowing you to migrate from Sinon without rewriting assertions:
-
-```ts
-// Before (Mocha + Chai + Sinon)
-const sinon = require('sinon')
-const chai = require('chai')
-const sinonChai = require('sinon-chai')
-chai.use(sinonChai)
-
-const spy = sinon.spy(obj, 'method')
-obj.method('arg1', 'arg2')
-
-expect(spy).to.have.been.called
-expect(spy).to.have.been.calledOnce
-expect(spy).to.have.been.calledWith('arg1', 'arg2')
-
-// After (Vitest) - same assertion syntax!
-import { expect, vi } from 'vitest'
-
-const spy = vi.spyOn(obj, 'method')
-obj.method('arg1', 'arg2')
-
-expect(spy).to.have.been.called
-expect(spy).to.have.been.calledOnce
-expect(spy).to.have.been.calledWith('arg1', 'arg2')
-```
-
-### Complete Chai-Style Assertion Support
-
-Vitest supports all common sinon-chai assertions:
-
-| Sinon-Chai                | Vitest                | Description                            |
-| ------------------------- | --------------------- | -------------------------------------- |
-| `spy.called`              | `called`              | Spy was called at least once           |
-| `spy.calledOnce`          | `calledOnce`          | Spy was called exactly once            |
-| `spy.calledTwice`         | `calledTwice`         | Spy was called exactly twice           |
-| `spy.calledThrice`        | `calledThrice`        | Spy was called exactly three times     |
-| `spy.callCount(n)`        | `callCount(n)`        | Spy was called n times                 |
-| `spy.calledWith(...)`     | `calledWith(...)`     | Spy was called with specific args      |
-| `spy.calledOnceWith(...)` | `calledOnceWith(...)` | Spy was called once with specific args |
-| `spy.returned(value)`     | `returned`            | Spy returned specific value            |
-
-See the [Chai-Style Spy Assertions](/api/expect#chai-style-spy-assertions) documentation for the complete list.
-
-## Creating Spies and Mocks
-
-Replace Sinon's spy/stub/mock creation with Vitest's `vi` utilities:
-
-```ts
-// Sinon
-const sinon = require('sinon')
-const spy = sinon.spy()
-const stub = sinon.stub(obj, 'method')
-const mock = sinon.mock(obj)
-
-// Vitest
-import { vi } from 'vitest'
-const spy = vi.fn()
-const stub = vi.spyOn(obj, 'method')
-// Vitest doesn't have "mocks" - use spies instead
-```
-
-## Stubbing Return Values
-
-```ts
-// Sinon
-stub.returns(42)
-stub.onFirstCall().returns(1)
-stub.onSecondCall().returns(2)
-
-// Vitest
-stub.mockReturnValue(42)
-stub.mockReturnValueOnce(1)
-stub.mockReturnValueOnce(2)
-```
-
-## Stubbing Implementations
-
-```ts
-// Sinon
-stub.callsFake(arg => arg * 2)
-
-// Vitest
-stub.mockImplementation(arg => arg * 2)
-```
-
-## Restoring Spies
-
-```ts
-// Sinon
-spy.restore()
-sinon.restore() // restore all
-
-// Vitest
-spy.mockRestore()
-vi.restoreAllMocks() // restore all
-```
-
-## Timers
-
-Both Sinon and Vitest use `@sinonjs/fake-timers` internally:
-
-```ts
-// Sinon
-const clock = sinon.useFakeTimers()
-clock.tick(1000)
-clock.restore()
-
-// Vitest
-import { vi } from 'vitest'
-vi.useFakeTimers()
-vi.advanceTimersByTime(1000)
-vi.useRealTimers()
-```
-
-## Key Differences
-
-1. **Globals**: Mocha provides globals by default. In Vitest, either import from `vitest` or enable [`globals`](/config/globals) config
-2. **Assertion style**: You can use both Chai-style (`expect(spy).to.have.been.called`) and Jest-style (`expect(spy).toHaveBeenCalled()`)
-3. **Parallel execution**: Vitest runs tests in parallel by default, Mocha runs sequentially
-
-For more information, see:
-
-- [Chai-Style Spy Assertions](/api/expect#chai-style-spy-assertions)
-- [Mocking Guide](/guide/mocking)
-- [Vi API](/api/vi)
+Review snapshot changes, timers and environment assumptions. After conversion, run `npx vitest run`, verify test counts and exercise the actual CI report and coverage collection. A passing representative suite does not establish parity for unmigrated tests.
