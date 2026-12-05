@@ -108,10 +108,11 @@ See [the authoring commands](AUTHORING.md#run-validation) to rerun the checks. R
 
 | Check | Method and result |
 | --- | --- |
-| Source files and links | Mapped all 76 tracked upstream paths. Compared the activity tables, decision tree, and workflows. Checked the Vitest guidance against the pinned docs and verified 313 destinations across 217 site URLs. The build checks that cited pages and the official index match the pinned docs. |
+| Source files and links | Mapped all 76 tracked upstream paths. Compared the activity tables, decision tree, and workflows. Checked the Vitest guidance against the pinned docs and verified 321 destinations across 217 site URLs. The build checks that cited pages and the official index match the pinned docs. |
 | Skill format | Ran the official `skills-ref validate`, the OpenCode authoring validator, Agnix, and `actionlint`. |
 | Reference selection | `SKILL.md` links to all 96 guides, and each guide cites the official docs. In OpenCode, a CI flake prompt opened the flaky-test guide. A React dialog prompt opened the component, browser input, and accessibility guides. A Playwright popup prompt opened the Playwright skill. |
-| Authored examples | On Node 24 and 26, extracted, type-checked, and ran all 44 fenced TypeScript examples in Node, Playwright-backed Chromium, or Vitest's benchmark project. The JSON reporter confirmed every file ran. Each run reported 47 passing tests and one intentional expected failure. |
+| Authored examples | On Node 24 and 26, extracted, type-checked, and ran all 45 fenced TypeScript examples in Node, Playwright-backed Chromium, or Vitest's benchmark project. The JSON reporter confirmed every file ran. Each run reported 48 passing tests and one intentional expected failure. |
+| Validator regressions | Passed CLI checks that reject a failing example even when two reference paths flatten to the same name, and report line numbers relative to the full `SKILL.md` file. |
 | Installation and npm distribution | Installed the local checkout through `skills add` into a clean OpenCode project and verified discovery. Installed the npm tarball into a separate clean directory. Both installed skill directories matched the source, including all references and the license. |
 
 ## Limits

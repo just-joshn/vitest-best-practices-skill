@@ -16,6 +16,7 @@ npm ci
 npx --no-install playwright install chromium
 git clone --branch v5.1.2 --depth 1 https://github.com/vitest-dev/vitest.git ../vitest-docs
 node scripts/build.mjs --vitest ../vitest-docs --check
+VITEST_DOCS_CHECKOUT=../vitest-docs node --test scripts/build.test.mjs
 ```
 
 On Linux, install browser system dependencies as well. CI uses `playwright install --with-deps chromium`.

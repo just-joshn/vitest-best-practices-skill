@@ -4,6 +4,30 @@ Use Browser Mode to test the rendered interface. Check accessible names, roles, 
 
 Use semantic locators and retryable browser assertions. Install and configure any separate accessibility scanner according to that tool's documentation. A passing unit or locator test is not a conformance certification.
 
+## Snapshot a component's accessibility tree
+
+Use [`toMatchAriaInlineSnapshot`](https://vitest.dev/guide/browser/aria-snapshots#inline-snapshots) to verify a small tree of roles, names, and states. Scope the assertion to the component. `expect.element` waits for the tree to stabilize in Browser Mode.
+
+```ts example=browser
+import { expect, test } from 'vitest'
+import { page } from 'vitest/browser'
+
+test('exposes a named preferences form and save button', async ({ onTestFinished }) => {
+  const form = document.createElement('form')
+  form.setAttribute('aria-label', 'Preferences')
+  form.innerHTML = '<button>Save</button>'
+  document.body.append(form)
+  onTestFinished(() => form.remove())
+
+  await expect.element(page.getByRole('form', { name: 'Preferences' })).toMatchAriaInlineSnapshot(`
+    - form "Preferences":
+      - button "Save"
+  `)
+})
+```
+
+Use [`toMatchAriaSnapshot`](https://vitest.dev/guide/browser/aria-snapshots#file-snapshots) to keep a larger tree in a `.snap` file. Review role, name, and state changes before updating either kind of snapshot with `--update`. Test keyboard behavior and focus separately.
+
 ## Scenario matrix
 
 | Interaction | Verify |

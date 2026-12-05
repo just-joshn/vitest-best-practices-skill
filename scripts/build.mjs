@@ -68,8 +68,9 @@ else {
 }
 
 const skillText = readFileSync(skillPath, 'utf8')
-const body = skillText.match(/^---\r?\n[\s\S]+?\r?\n---\r?\n([\s\S]*)$/)?.[1]
+const [, frontmatter, body] = skillText.match(/^(---\r?\n[\s\S]+?\r?\n---\r?\n)([\s\S]*)$/) ?? []
 if (!body) throw new Error('SKILL.md needs frontmatter followed by instructions')
+const bodyLineOffset = frontmatter.split('\n').length - 1
 if (!skillText.includes(`vitest-docs-ref: "${sources.ref}"`)) throw new Error('Update SKILL.md to the pinned Vitest release')
 if (skillText.split('\n').length > 500) throw new Error('Keep SKILL.md under 500 lines')
 
@@ -90,7 +91,7 @@ for (const file of [skillPath, ...references]) {
   const isSkill = file === skillPath
   let hasOfficialSource = false
   for (const node of nodes(fromMarkdown(isSkill ? body : readFileSync(file, 'utf8')))) {
-    const line = node.position.start.line
+    const line = node.position.start.line + (isSkill ? bodyLineOffset : 0)
     if (node.type === 'code') {
       if (node.lang === 'text' || node.lang === 'mermaid') continue
       const kind = node.meta?.match(/^example=(node|browser|bench)$/)?.[1]
@@ -130,10 +131,10 @@ if (check) {
   const scratch = mkdtempSync(join(root, '.vitest-skill-'))
   try {
     const expectedRuns = new Set()
-    for (const { file, line, kind, code } of examples) {
-      const id = file.slice('references/'.length, -'.md'.length).replaceAll(sep, '-')
+    for (const [index, { file, line, kind, code }] of examples.entries()) {
+      const id = file.slice(0, -'.md'.length).replaceAll(sep, '-')
       const suffix = kind === 'bench' ? 'bench.ts' : `${kind}.test.ts`
-      const filename = `${id}-${line}.${suffix}`
+      const filename = `${index + 1}-${id}-${line}.${suffix}`
       expectedRuns.add(filename)
       writeFileSync(join(scratch, filename), `${code}\n`)
     }

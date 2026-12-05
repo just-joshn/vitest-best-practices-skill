@@ -19,4 +19,13 @@ Verify all shards ran, merge ran even after failed tests, and failures remain vi
 
 Use one revision, dependency lockfile, Vitest version and compatible configuration across shards. Assign indices `1/3`, `2/3` and `3/3`; the denominator and selection must match. Each job runs its command, saves the exit status and uploads its blob even on test failure. Name CI artifacts uniquely and gather the blob files into one merge directory without collisions. Merge only after all shard jobs have finished, then publish the merged outputs. An absent or failed shard must still fail the overall pipeline even if report generation succeeds.
 
-For multiple environments or repeated runs, use documented blob labels to prevent collisions. Do not assume shard indices identify every environment. Compare selected test counts and duration per job. A slow shard can dominate wall time. If a test passes alone but fails across shards, inspect shared databases, accounts, ports and cleanup before reducing concurrency. Blob merging produces reports, not a general-purpose coverage merge.
+Set `VITEST_BLOB_LABEL` or the [blob reporter's `label` option](https://vitest.dev/guide/reporters#blob-reporter) when multiple environments run the same shard indices. Compare selected test counts and duration per job. If a test passes alone but fails across shards, inspect shared databases, accounts, ports and cleanup before reducing concurrency.
+
+## Merge coverage from shards
+
+1. Install the same coverage provider and version on each shard and in the merge job. Use the same revision and coverage configuration throughout.
+2. Run `npx vitest run --shard=1/3 --reporter=blob --coverage` for the first shard. Set the other indices to `2/3` and `3/3`.
+3. After collecting every blob into `reports`, run `npx vitest --merge-reports=reports --reporter=junit --coverage`. Pass `--coverage` here as well as on every shard. The merge can produce a combined test report without producing coverage if that flag is missing.
+4. Verify the combined coverage report includes the expected source files. Keep failed or missing shards visible to CI even if merging succeeds.
+
+See the official [sharding commands for test and coverage results](https://vitest.dev/guide/features#sharding).
