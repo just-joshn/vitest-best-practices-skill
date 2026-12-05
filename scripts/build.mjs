@@ -27,24 +27,23 @@ const docPages = git('ls-tree', '-r', '--name-only', head, 'docs/guide', 'docs/a
 const pagePath = path => path.slice('docs'.length).replace(/\/index\.md$/, '/').replace(/\.md$/, '')
 const normalizedPath = path => path.replace(/\.md$/, '').replace(/\/$/, '')
 const officialPaths = new Set(docPages.map(path => normalizedPath(pagePath(path))))
+const pagesByDirectory = Map.groupBy(docPages, dirname)
 const groups = new Map([
-  ['guide', 'Guides'],
-  ['guide/learn', 'Learn'],
-  ['guide/recipes', 'Recipes'],
-  ['guide/mocking', 'Mocking'],
-  ['guide/browser', 'Browser Mode'],
-  ['guide/migration', 'Migration'],
-  ['guide/advanced', 'Tool authors'],
-  ['api', 'Runtime API'],
-  ['api/browser', 'Browser and framework API'],
-  ['api/advanced', 'Advanced API'],
-  ['config', 'Configuration'],
-  ['config/browser', 'Browser configuration and providers'],
-].map(([path, heading]) => [`docs/${path}`, { heading, pages: [] }]))
-for (const path of docPages) {
-  const group = groups.get(dirname(path))
-  if (!group) throw new Error(`Add an index group for ${path}`)
-  group.pages.push(path)
+  ['docs/guide', 'Guides'],
+  ['docs/guide/learn', 'Learn'],
+  ['docs/guide/recipes', 'Recipes'],
+  ['docs/guide/mocking', 'Mocking'],
+  ['docs/guide/browser', 'Browser Mode'],
+  ['docs/guide/migration', 'Migration'],
+  ['docs/guide/advanced', 'Tool authors'],
+  ['docs/api', 'Runtime API'],
+  ['docs/api/browser', 'Browser and framework API'],
+  ['docs/api/advanced', 'Advanced API'],
+  ['docs/config', 'Configuration'],
+  ['docs/config/browser', 'Browser configuration and providers'],
+])
+for (const [directory, [path]] of pagesByDirectory) {
+  if (!groups.has(directory)) throw new Error(`Add an index group for ${path}`)
 }
 
 const catalog = [
@@ -54,15 +53,19 @@ const catalog = [
   'The published links track the current release. Use the pinned source above or the docs for your installed major when behavior differs.',
   'Regenerate this index with the repository build script.',
 ]
-for (const { heading, pages } of groups.values()) {
-  catalog.push('', `## ${heading}`, '', ...pages.map(path => {
+for (const [directory, heading] of groups) {
+  catalog.push('', `## ${heading}`, '', ...(pagesByDirectory.get(directory) ?? []).map(path => {
     const label = basename(path) === 'index.md' ? `${heading} overview` : basename(path, '.md')
     return `- [${label}](${sources.site}${pagePath(path)})`
   }))
 }
 const rendered = `${catalog.join('\n')}\n`
-if (!check) writeFileSync(indexPath, rendered)
-if (readFileSync(indexPath, 'utf8') !== rendered) throw new Error('Regenerate references/api/official-docs.md')
+if (check) {
+  if (readFileSync(indexPath, 'utf8') !== rendered) throw new Error('Regenerate references/api/official-docs.md')
+}
+else {
+  writeFileSync(indexPath, rendered)
+}
 
 const skillText = readFileSync(skillPath, 'utf8')
 const body = skillText.match(/^---\r?\n[\s\S]+?\r?\n---\r?\n([\s\S]*)$/)?.[1]
@@ -84,32 +87,35 @@ const directRoutes = new Set()
 const examples = []
 for (const file of [skillPath, ...references]) {
   const name = relative(skill, file)
-  let sourcesFound = 0
-  for (const node of nodes(fromMarkdown(file === skillPath ? body : readFileSync(file, 'utf8')))) {
-    if (node.type === 'link' || node.type === 'definition') {
-      const location = `${name}:${node.position.start.line}`
-      if (node.url.startsWith(`${sources.site}/`)) {
-        sourcesFound++
-        const url = new URL(node.url)
-        if (!officialPaths.has(normalizedPath(url.pathname))) problems.push(`${location}: ${url.pathname} is absent from ${sources.ref}`)
+  const isSkill = file === skillPath
+  let hasOfficialSource = false
+  for (const node of nodes(fromMarkdown(isSkill ? body : readFileSync(file, 'utf8')))) {
+    const line = node.position.start.line
+    if (node.type === 'code') {
+      if (node.lang === 'text' || node.lang === 'mermaid') continue
+      const kind = node.meta?.match(/^example=(node|browser|bench)$/)?.[1]
+      if (node.lang !== 'ts' || !kind || !node.value.trim()) {
+        problems.push(`${name}:${line}: tag complete TypeScript examples with example=node, example=browser, or example=bench`)
+        continue
       }
-      else if (!node.url.startsWith('#') && !/^[a-z][\w+.-]*:/i.test(node.url)) {
-        const path = resolve(dirname(file), decodeURIComponent(node.url.split(/[?#]/)[0]))
-        if (!path.startsWith(`${skill}${sep}`) || !existsSync(path)) {
-          problems.push(`${location}: missing or external local link ${node.url}`)
-        }
-        if (file === skillPath) directRoutes.add(path)
-      }
-    }
-    if (node.type !== 'code' || node.lang === 'text' || node.lang === 'mermaid') continue
-    const kind = node.meta?.match(/^example=(node|browser|bench)$/)?.[1]
-    if (node.lang !== 'ts' || !kind || !node.value.trim()) {
-      problems.push(`${name}:${node.position.start.line}: tag complete TypeScript examples with example=node, example=browser, or example=bench`)
+      examples.push({ file: name, line, kind, code: node.value })
       continue
     }
-    examples.push({ file: name, line: node.position.start.line, kind, code: node.value })
+    if (node.type !== 'link' && node.type !== 'definition') continue
+    if (node.url.startsWith(`${sources.site}/`)) {
+      hasOfficialSource = true
+      const { pathname } = new URL(node.url)
+      if (!officialPaths.has(normalizedPath(pathname))) problems.push(`${name}:${line}: ${pathname} is absent from ${sources.ref}`)
+      continue
+    }
+    if (node.url.startsWith('#') || /^[a-z][\w+.-]*:/i.test(node.url)) continue
+    const path = resolve(dirname(file), decodeURIComponent(node.url.split(/[?#]/)[0]))
+    if (!path.startsWith(`${skill}${sep}`) || !existsSync(path)) {
+      problems.push(`${name}:${line}: missing or external local link ${node.url}`)
+    }
+    if (isSkill) directRoutes.add(path)
   }
-  if (file !== skillPath && !sourcesFound) problems.push(`${name}: needs an official Vitest source link`)
+  if (!isSkill && !hasOfficialSource) problems.push(`${name}: needs an official Vitest source link`)
 }
 for (const file of references) {
   if (!directRoutes.has(file)) problems.push(`${relative(skill, file)}: missing direct route from SKILL.md`)
@@ -151,7 +157,6 @@ import { playwright } from '@vitest/browser-playwright'
 export default defineConfig({
   test: {
     allowOnly: false,
-    passWithNoTests: false,
     projects: [
       { test: { name: 'node', include: ['*.node.test.ts'], benchmark: { enabled: true } } },
       { test: {

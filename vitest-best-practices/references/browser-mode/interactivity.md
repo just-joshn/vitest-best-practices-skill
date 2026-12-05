@@ -7,11 +7,15 @@ import { expect, test } from 'vitest'
 import { page } from 'vitest/browser'
 
 test('clicking updates the status', async () => {
-  document.body.innerHTML = '<button>Save</button><p role="status">Idle</p>'
-  const button = document.querySelector('button')!
+  const button = document.createElement('button')
+  button.textContent = 'Save'
+  const status = document.createElement('p')
+  status.setAttribute('role', 'status')
+  status.textContent = 'Idle'
   button.addEventListener('click', () => {
-    document.querySelector('[role=status]')!.textContent = 'Saved'
+    status.textContent = 'Saved'
   })
+  document.body.replaceChildren(button, status)
   try {
     await page.getByRole('button', { name: 'Save' }).click()
     await expect.element(page.getByRole('status')).toHaveTextContent('Saved')

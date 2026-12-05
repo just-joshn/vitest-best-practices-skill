@@ -28,12 +28,17 @@ function preferencesPanel(region: Locator) {
 test('saves preferences in the selected panel', async ({ onTestFinished }) => {
   const root = document.createElement('section')
   root.setAttribute('aria-label', 'Preferences')
-  root.innerHTML = '<button>Save preferences</button><p role="status">Unsaved</p>'
+  const button = document.createElement('button')
+  button.textContent = 'Save preferences'
+  const status = document.createElement('p')
+  status.setAttribute('role', 'status')
+  status.textContent = 'Unsaved'
+  button.onclick = () => {
+    status.textContent = 'Saved'
+  }
+  root.append(button, status)
   document.body.append(root)
   onTestFinished(() => root.remove())
-  root.querySelector('button')!.onclick = () => {
-    root.querySelector('p')!.textContent = 'Saved'
-  }
 
   const panel = preferencesPanel(page.getByRole('region', { name: 'Preferences' }))
   await panel.save()
