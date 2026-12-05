@@ -1,7 +1,7 @@
 {
   "name": "@justjoshn/vitest-best-practices-skill",
-  "version": "2.0.0",
-  "description": "Workflow skill that makes AI agents run Vitest work like a disciplined team, with every Vitest step cited from the official Vitest documentation.",
+  "version": "3.0.0",
+  "description": "An activity-based Agent Skill for writing, debugging, and maintaining Vitest tests.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/just-joshn/vitest-best-practices-skill.git"
@@ -20,5 +20,14 @@
   "files": [
     "vitest-best-practices/",
     "LICENSE-vitest-docs.md"
-  ]
+  ],
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "@vitest/browser-playwright": "5.1.2",
+    "mdast-util-from-markdown": "2.1.0",
+    "playwright": "1.65.2",
+    "typescript": "6.0.3",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
 }

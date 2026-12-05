@@ -1,135 +1,21 @@
-<!-- Verbatim excerpts from the official Vitest documentation, v5.1.1 (https://github.com/vitest-dev/vitest/tree/161e25f663a838f6a30890f8a6827ff83ff1b3c7/docs).
-     Only this comment, the H1, the table of contents, and the "Source:" comments are generated. Every other line is copied from the docs.
-     Root-relative links (e.g. /api/vi) resolve against https://vitest.dev. Do not edit. Regenerate with scripts/build.mjs. -->
+# Global setup and teardown
 
-# Global Setup & Setup Files
+Use [globalSetup](https://vitest.dev/config/globalsetup) to start an expensive service or prepare a dedicated test database once for the relevant run or project. It runs before workers are created, only when tests are queued, in a different global scope. Configure a setup file path under `test.globalSetup`; export a default setup function returning cleanup, or named `setup` and `teardown` functions. Multiple setup files tear down in reverse order.
 
-## Table of Contents
+Pass serializable connection information with `project.provide` and access it with `inject` in tests; augment `ProvidedContext` for TypeScript as shown in the official guide. A global variable or object reference created in setup is not shared with workers. Keep credentials out of logs and never put mutable per-test records in one global account.
 
-1. globalSetup (config/globalsetup.md)
-   - Handling Test Reruns
-2. setupFiles (config/setupfiles.md)
+| Need | Choose | Risk |
+| --- | --- | --- |
+| Service and migration once | `globalSetup` | Handle partial startup failure and clean up resources you own. |
+| Matcher registration per file | `setupFiles` | Runs before every test file, so make initialization repeatable. |
+| Test-specific record | Fixture / hook | Allocate unique data and clean it in `finally`. |
+| Watch rerun preparation | `project.onTestsRerun` | Teardown normally waits for watch process exit. |
 
-<!-- Source: https://vitest.dev/config/globalsetup | docs/config/globalsetup.md -->
+## Start and stop a test service
 
-# globalSetup
+1. Put service creation in the global setup file. Allocate an ephemeral port or isolated namespace where possible. Wait until the service is healthy before providing its URL or connection details.
+2. Register teardown or return a cleanup function. If startup fails before registration, release any resources that started. Verify cleanup on an assertion failure as well as on success.
+3. Use `provide`/`inject` for serializable data only. Keep the server or connection handle in setup scope. Create mutable records in [fixtures](fixtures-hooks.md) and restore them at the same scope.
+4. Test a single project selection and the normal run. Confirm the service starts once at the intended level. If tests reuse the watch process, use `onTestsRerun` to refresh required state and check a second run.
 
-- **Type:** `string | string[]`
-
-Path to global setup files relative to project [root](/config/root).
-
-A global setup file can either export named functions `setup` and `teardown` or a `default` function that returns a teardown function:
-
-::: code-group
-
-```js [exports]
-export function setup(project) {
-  console.log('setup')
-}
-
-export function teardown() {
-  console.log('teardown')
-}
-```
-
-```js [default]
-export default function setup(project) {
-  console.log('setup')
-
-  return function teardown() {
-    console.log('teardown')
-  }
-}
-```
-
-:::
-
-Note that the `setup` method and a `default` function receive a [test project](/api/advanced/test-project) as the first argument. The global setup is called before the test workers are created and only if there is at least one test queued, and teardown is called after all test files have finished running. In [watch mode](/config/watch), the teardown is called before the process is exited instead. If you need to reconfigure your setup before the test rerun, you can use [`onTestsRerun`](#handling-test-reruns) hook instead.
-
-Multiple global setup files are possible. `setup` and `teardown` are executed sequentially with teardown in reverse order.
-
-::: danger
-Beware that the global setup is running in a different global scope before test workers are even created, so your tests don't have access to global variables defined here. However, you can pass down serializable data to tests via [`provide`](/config/provide) method and read them in your tests via `inject` imported from `vitest`:
-
-:::code-group
-
-```ts [example.test.ts]
-import { inject } from 'vitest'
-
-inject('wsPort') === 3000
-```
-
-```ts [globalSetup.ts]
-import type { TestProject } from 'vitest/node'
-
-export default function setup(project: TestProject) {
-  project.provide('wsPort', 3000)
-}
-
-declare module 'vitest' {
-  export interface ProvidedContext {
-    wsPort: number
-  }
-}
-```
-
-If you need to execute code in the same process as tests, use [`setupFiles`](/config/setupfiles) instead, but note that it runs before every test file.
-:::
-
-## Handling Test Reruns
-
-You can define a custom callback function to be called when Vitest reruns tests. The test runner will wait for it to complete before executing tests. Note that you cannot destruct the `project` like `{ onTestsRerun }` because it relies on the context.
-
-```ts [globalSetup.ts]
-import type { TestProject } from 'vitest/node'
-
-export default function setup(project: TestProject) {
-  project.onTestsRerun(async () => {
-    await restartDb()
-  })
-}
-```
-
-<!-- Source: https://vitest.dev/config/setupfiles | docs/config/setupfiles.md -->
-
-# setupFiles
-
-- **Type:** `string | string[]`
-
-Paths to setup files resolved relative to the [`root`](/config/root). They will run before each _test file_ in the same process. By default, setup files run one after another in the order they are defined, but you can configure it with [`sequence.setupFiles`](/config/sequence#sequence-setupfiles) option.
-
-Vitest will ignore any exports from these files.
-
-:::warning
-Note that setup files are executed in the same process as tests, unlike [`globalSetup`](/config/globalsetup) that runs once in the main thread before any test worker is created.
-:::
-
-:::info
-Editing a setup file will automatically trigger a rerun of all tests.
-:::
-
-If you have a heavy process running in the background, you can use `process.env.VITEST_POOL_ID` (integer-like string) inside to distinguish between workers and spread the workload.
-
-:::warning
-If [isolation](/config/isolate) is disabled, imported modules are cached, but the setup file itself is executed again before each test file, meaning that you are accessing the same global object before each test file. Make sure you are not doing the same thing more than necessary.
-
-For example, you may rely on a global variable:
-
-```ts
-import { config } from '@some-testing-lib'
-
-if (!globalThis.setupInitialized) {
-  config.plugins = [myCoolPlugin]
-  computeHeavyThing()
-  globalThis.setupInitialized = true
-}
-
-// hooks reset before each test file
-afterEach(() => {
-  cleanup()
-})
-
-globalThis.resetBeforeEachTest = true
-```
-
-:::
+Wait on a bounded health check before tests start; fail with a useful error if unavailable. In parallel CI jobs, use isolated namespaces and ephemeral ports, not just worker IDs. Cleanup must target only resources created by that run and must not reset a shared database. See [fixtures](fixtures-hooks.md), [setupFiles](https://vitest.dev/config/setupfiles), and [provide](https://vitest.dev/config/provide).

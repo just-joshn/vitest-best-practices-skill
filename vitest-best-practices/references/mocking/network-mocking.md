@@ -1,130 +1,32 @@
-<!-- Verbatim excerpts from the official Vitest documentation, v5.1.1 (https://github.com/vitest-dev/vitest/tree/161e25f663a838f6a30890f8a6827ff83ff1b3c7/docs).
-     Only this comment, the H1, the table of contents, and the "Source:" comments are generated. Every other line is copied from the docs.
-     Root-relative links (e.g. /api/vi) resolve against https://vitest.dev. Do not edit. Regenerate with scripts/build.mjs. -->
+# Mock requests at the protocol boundary
 
-# Mocking Requests
+[Vitest's Mocking Requests guide](https://vitest.dev/guide/mocking/requests) recommends Mock Service Worker (MSW) for HTTP, GraphQL, and WebSocket interception. Use the real client when testing its request construction, response parsing, or error handling. Use a typed `vi.fn` dependency when the transport is irrelevant to the test. Use a test server if you need to verify the real server contract; a simulated response cannot prove it.
 
-## Table of Contents
+## Set up and isolate handlers
 
-1. Mocking Requests (guide/mocking/requests.md)
-   - Configuration
-   - More
+1. In Node, define default handlers and create the interceptor with `setupServer` from `msw/node`. Use the official guide's separate HTTP, GraphQL, and WebSocket setups.
+2. Start before tests with `onUnhandledRequest: 'error'`. This exposes unexpected requests instead of silently depending on an endpoint. Use synthetic records and test hosts.
+3. Add per-test handlers for that case's response. Reset handlers after each test and close the interceptor when the module finishes. Do not let concurrent tests mutate the same interceptor's handlers.
+4. In a real browser, use the service worker strategy described in the guide and check worker setup and scope. A Node interceptor started by a browser command does not intercept network calls from the browser.
+5. Check both the success response and the app behavior after an unsuccessful response, a rejected connection, or an abort. Distinguish transport rejection from a fulfilled HTTP error response.
 
-<!-- Source: https://vitest.dev/guide/mocking/requests | docs/guide/mocking/requests.md -->
+## Test only the application branch when transport is irrelevant
 
-# Mocking Requests
+```ts example=node
+import { expect, test, vi } from 'vitest'
 
-Because Vitest runs in Node, mocking network requests is tricky; web APIs are not available, so we need something that will mimic network behavior for us. We recommend [Mock Service Worker](https://mswjs.io/) to accomplish this. It allows you to mock `http`, `WebSocket` and `GraphQL` network requests, and is framework agnostic.
+async function loadStatus(request: typeof fetch) {
+  const response = await request('https://status.example.test/health')
+  return response.ok ? 'available' : 'degraded'
+}
 
-Mock Service Worker (MSW) works by intercepting the requests your tests make, allowing you to use it without changing any of your application code. In-browser, this uses the [Service Worker API](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API). In Node.js, and for Vitest, it uses the [`@mswjs/interceptors`](https://github.com/mswjs/interceptors) library. To learn more about MSW, read their [introduction](https://mswjs.io/docs/)
+test('maps an unsuccessful response to degraded status', async () => {
+  const request = vi.fn<typeof fetch>()
+    .mockResolvedValue(new Response(null, { status: 503 }))
 
-## Configuration
-
-You can use it like below in your [setup file](/config/setupfiles)
-
-::: code-group
-
-```js [HTTP Setup]
-import { afterAll, afterEach, beforeAll } from 'vitest'
-import { setupServer } from 'msw/node'
-import { http, HttpResponse } from 'msw'
-
-const posts = [
-  {
-    userId: 1,
-    id: 1,
-    title: 'first post title',
-    body: 'first post body',
-  },
-  // ...
-]
-
-export const restHandlers = [
-  http.get('https://rest-endpoint.example/path/to/posts', () => {
-    return HttpResponse.json(posts)
-  }),
-]
-
-const server = setupServer(...restHandlers)
-
-// Start server before all tests
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-
-// Close server after all tests
-afterAll(() => server.close())
-
-// Reset handlers after each test for test isolation
-afterEach(() => server.resetHandlers())
+  await expect(loadStatus(request)).resolves.toBe('degraded')
+  expect(request).toHaveBeenCalledWith('https://status.example.test/health')
+})
 ```
 
-```js [GraphQL Setup]
-import { afterAll, afterEach, beforeAll } from 'vitest'
-import { setupServer } from 'msw/node'
-import { graphql, HttpResponse } from 'msw'
-
-const posts = [
-  {
-    userId: 1,
-    id: 1,
-    title: 'first post title',
-    body: 'first post body',
-  },
-  // ...
-]
-
-const graphqlHandlers = [
-  graphql.query('ListPosts', () => {
-    return HttpResponse.json({
-      data: { posts },
-    })
-  }),
-]
-
-const server = setupServer(...graphqlHandlers)
-
-// Start server before all tests
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-
-// Close server after all tests
-afterAll(() => server.close())
-
-// Reset handlers after each test for test isolation
-afterEach(() => server.resetHandlers())
-```
-
-```js [WebSocket Setup]
-import { afterAll, afterEach, beforeAll } from 'vitest'
-import { setupServer } from 'msw/node'
-import { ws } from 'msw'
-
-const chat = ws.link('wss://chat.example.com')
-
-const wsHandlers = [
-  chat.addEventListener('connection', ({ client }) => {
-    client.addEventListener('message', (event) => {
-      console.log('Received message from client:', event.data)
-      // Echo the received message back to the client
-      client.send(`Server received: ${event.data}`)
-    })
-  }),
-]
-
-const server = setupServer(...wsHandlers)
-
-// Start server before all tests
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-
-// Close server after all tests
-afterAll(() => server.close())
-
-// Reset handlers after each test for test isolation
-afterEach(() => server.resetHandlers())
-```
-
-:::
-
-> Configuring the server with `onUnhandledRequest: 'error'` ensures that an error is thrown whenever there is a request that does not have a corresponding request handler.
-
-## More
-
-There is much more to MSW. You can access cookies and query parameters, define mock error responses, and much more! To see all you can do with MSW, read [their documentation](https://mswjs.io/docs).
+Use [advanced network scenarios](../advanced/network-advanced.md) for request variants, and [WebSockets](../browser-apis/websockets.md) for streaming and reconnect cases. Check the provider boundary before porting a Playwright route, HAR, or browser-offline test.

@@ -1,278 +1,183 @@
 #!/usr/bin/env node
-//   node scripts/build.mjs --vitest <vitest checkout>          write topic files
-//   node scripts/build.mjs --vitest <vitest checkout> --check  verify, exit 1 on any problem
 
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { dirname, extname, join, relative, resolve } from 'node:path'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { basename, dirname, join, relative, resolve, sep } from 'node:path'
+import { parseArgs } from 'node:util'
+import { fromMarkdown } from 'mdast-util-from-markdown'
 
-const root = resolve(dirname(new URL(import.meta.url).pathname), '..')
-const skillDir = join(root, 'vitest-best-practices')
+const root = resolve(import.meta.dirname, '..')
+const skill = join(root, 'vitest-best-practices')
+const skillPath = join(skill, 'SKILL.md')
+const indexPath = join(skill, 'references/api/official-docs.md')
 const sources = JSON.parse(readFileSync(join(root, 'sources.json'), 'utf8'))
+const { values: { vitest, check } } = parseArgs({ options: {
+  vitest: { type: 'string' },
+  check: { type: 'boolean', default: false },
+} })
+if (!vitest) throw new Error('Usage: node scripts/build.mjs --vitest <official checkout> [--check]')
 
-const args = process.argv.slice(2)
-const check = args.includes('--check')
-const vitestDir = args.includes('--vitest') ? args[args.indexOf('--vitest') + 1] : undefined
-if (!vitestDir) fail('usage: build.mjs --vitest <vitest checkout> [--check]')
+const git = (...args) => execFileSync('git', ['-C', vitest, ...args], { encoding: 'utf8' }).trim()
+const head = git('rev-parse', 'HEAD')
+if (head !== sources.commit) throw new Error(`Expected Vitest ${sources.commit}; found ${head}`)
 
-const head = execFileSync('git', ['-C', vitestDir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
-if (head !== sources.commit) fail(`vitest checkout is at ${head}, sources.json pins ${sources.commit}`)
-const docsDir = join(vitestDir, 'docs')
-
-const HEADER = [
-  `<!-- Verbatim excerpts from the official Vitest documentation, ${sources.ref} (${sources.repo}/tree/${sources.commit}/docs).`,
-  '     Only this comment, the H1, the table of contents, and the "Source:" comments are generated. Every other line is copied from the docs.',
-  `     Root-relative links (e.g. /api/vi) resolve against ${sources.site}. Do not edit. Regenerate with scripts/build.mjs. -->`,
-].join('\n')
-const SOURCE_LINE = /^<!-- Source: (\S+) \| docs\/(\S+?)(?: \| section: (.+))? -->$/
-
-function fail(message) {
-  console.error(message)
-  process.exit(1)
+const docPages = git('ls-tree', '-r', '--name-only', head, 'docs/guide', 'docs/api', 'docs/config')
+  .split('\n')
+  .filter(path => path.endsWith('.md') && !path.startsWith('docs/guide/examples/') && path !== 'docs/guide/cli-generated.md')
+const pagePath = path => path.slice('docs'.length).replace(/\/index\.md$/, '/').replace(/\.md$/, '')
+const normalizedPath = path => path.replace(/\.md$/, '').replace(/\/$/, '')
+const officialPaths = new Set(docPages.map(path => normalizedPath(pagePath(path))))
+const groups = new Map([
+  ['guide', 'Guides'],
+  ['guide/learn', 'Learn'],
+  ['guide/recipes', 'Recipes'],
+  ['guide/mocking', 'Mocking'],
+  ['guide/browser', 'Browser Mode'],
+  ['guide/migration', 'Migration'],
+  ['guide/advanced', 'Tool authors'],
+  ['api', 'Runtime API'],
+  ['api/browser', 'Browser and framework API'],
+  ['api/advanced', 'Advanced API'],
+  ['config', 'Configuration'],
+  ['config/browser', 'Browser configuration and providers'],
+].map(([path, heading]) => [`docs/${path}`, { heading, pages: [] }]))
+for (const path of docPages) {
+  const group = groups.get(dirname(path))
+  if (!group) throw new Error(`Add an index group for ${path}`)
+  group.pages.push(path)
 }
 
-function stripFrontmatter(text) {
-  if (!text.startsWith('---\n')) return text
-  const end = text.indexOf('\n---\n', 4)
-  if (end === -1) fail('unterminated frontmatter')
-  return text.slice(end + 5).replace(/^\n+/, '')
-}
-
-function resolveFile(file) {
-  return stripFrontmatter(readFileSync(file, 'utf8'))
-    .replace(/<!--\s*@include:\s*(\S+?)\s*-->/g, (directive, target) => {
-      if (/[{#]/.test(target)) fail(`${file}: unsupported include ${directive}`)
-      return resolveFile(resolve(dirname(file), target)).replace(/\n+$/, '')
-    })
-    .replace(/^<<< (\S+)( \[[^\]]+\])?$/gm, (directive, target, title = '') => {
-      if (/[{#]/.test(target)) fail(`${file}: unsupported snippet import ${directive}`)
-      const code = readFileSync(resolve(dirname(file), target), 'utf8').replace(/\n$/, '')
-      return `\`\`\`${extname(target).slice(1)}${title}\n${code}\n\`\`\``
-    })
-}
-
-const pageCache = new Map()
-function page(docPath) {
-  if (!pageCache.has(docPath)) pageCache.set(docPath, resolveFile(join(docsDir, docPath)))
-  return pageCache.get(docPath)
-}
-
-function headings(lines) {
-  const found = []
-  let fence = null
-  lines.forEach((line, index) => {
-    const marker = line.match(/^ {0,3}(`{3,}|~{3,})/)
-    if (fence) {
-      if (marker && marker[1][0] === fence[0] && marker[1].length >= fence.length && !line.trim().slice(marker[1].length)) fence = null
-      return
-    }
-    if (marker) fence = marker[1]
-    else if (/^#{1,6} /.test(line)) found.push({ index, level: line.match(/^#+/)[0].length, line })
-  })
-  return found
-}
-
-function excerpt(spec) {
-  const [docPath, heading] = spec.split(' :: ')
-  const text = page(docPath)
-  if (!heading) return { docPath, heading, body: text.replace(/\n+$/, '') }
-  const lines = text.split('\n')
-  const all = headings(lines)
-  const matches = all.filter(h => h.line === heading)
-  if (matches.length !== 1) fail(`${spec}: heading found ${matches.length} times, expected exactly 1`)
-  const [start] = matches
-  const next = all.find(h => h.index > start.index && h.level <= start.level)
-  const body = lines.slice(start.index, next ? next.index : lines.length).join('\n').replace(/\n+$/, '')
-  return { docPath, heading, body }
-}
-
-function headingText(line) {
-  return line.replace(/^#+ /, '').replace(/\{#[^}]*\}/g, '').replace(/<(\w+)[^>]*>.*?<\/\1>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
-}
-
-function pageUrl(docPath) {
-  return `${sources.site}/${docPath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')}`
-}
-
-function sourceComment({ docPath, heading }) {
-  return `<!-- Source: ${pageUrl(docPath)} | docs/${docPath}${heading ? ` | section: ${heading}` : ''} -->`
-}
-
-function tableOfContents(excerpts) {
-  return excerpts.flatMap((ex, i) => {
-    const hs = headings(ex.body.split('\n'))
-    const top = hs[0]
-    const childLevel = top ? Math.min(...hs.filter(h => h.level > top.level).map(h => h.level)) : 0
-    const children = hs.filter(h => h.level === childLevel).map(h => `   - ${headingText(h.line)}`)
-    return [`${i + 1}. ${top ? headingText(top.line) : ex.docPath} (${ex.docPath})`, ...children]
-  })
-}
-
-function render(topic) {
-  const excerpts = topic.excerpts.map(excerpt)
-  const parts = [HEADER, `# ${topic.title}`, ['## Table of Contents', '', ...tableOfContents(excerpts)].join('\n')]
-  for (const ex of excerpts) parts.push(sourceComment(ex), ex.body)
-  return `${parts.join('\n\n')}\n`
-}
-
-function verifyVerbatim(path, content, topic) {
-  const problems = []
-  const [preamble, ...segments] = content.split(/^(?=<!-- Source: )/m)
-  const pre = preamble.split('\n')
-  const headerLines = HEADER.split('\n').length
-  if (pre.slice(0, headerLines).join('\n') !== HEADER) problems.push('header comment changed')
-  pre.slice(headerLines).forEach(line => {
-    if (line === '' || line === `# ${topic.title}` || line === '## Table of Contents' || /^(\d+\. | {3}- )\S/.test(line)) return
-    problems.push(`unexpected generated line: ${JSON.stringify(line)}`)
-  })
-  if (segments.length !== topic.excerpts.length) problems.push(`${segments.length} excerpts, sources.json lists ${topic.excerpts.length}`)
-  for (const segment of segments) {
-    const [comment, ...rest] = segment.split('\n')
-    const match = comment.match(SOURCE_LINE)
-    if (!match) { problems.push(`bad source comment: ${comment}`); continue }
-    const [, url, docPath, heading] = match
-    if (url !== pageUrl(docPath)) problems.push(`source URL ${url} does not match docs/${docPath}`)
-    const body = rest.join('\n').replace(/^\n+/, '').replace(/\n+$/, '')
-    if (!body) problems.push(`empty excerpt from docs/${docPath}`)
-    if (!page(docPath).includes(body)) problems.push(`excerpt is not verbatim text of docs/${docPath}`)
-    if (heading && !body.startsWith(`${heading}\n`)) problems.push(`excerpt does not start at "${heading}" in docs/${docPath}`)
-  }
-  return problems.map(p => `${relative(root, path)}: ${p}`)
-}
-
-function walk(dir) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
-    entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)],
-  )
-}
-
-const problems = []
-const expected = new Map(Object.entries(sources.topics).map(([out, topic]) => [join(skillDir, out), { topic, content: render(topic) }]))
-
-for (const [path, { topic, content }] of expected) {
-  const current = existsSync(path) ? readFileSync(path, 'utf8') : null
-  if (check) {
-    if (current !== content) problems.push(`out of date: ${relative(root, path)}`)
-    if (current) problems.push(...verifyVerbatim(path, current, topic))
-  }
-  else {
-    mkdirSync(dirname(path), { recursive: true })
-    writeFileSync(path, content)
-  }
-}
-
-const playbookDir = join(skillDir, 'playbooks')
-const skillPath = join(skillDir, 'SKILL.md')
-for (const path of walk(skillDir)) {
-  if (path === skillPath || expected.has(path) || (dirname(path) === playbookDir && path.endsWith('.md'))) continue
-  problems.push(`unexpected file (not SKILL.md, a playbook, or in sources.json): ${relative(root, path)}`)
-}
-
-const corpus = walk(docsDir).filter(p => p.endsWith('.md')).map(p => readFileSync(p, 'utf8')).join('\n')
-const CITATION = /\[[^\]]+\]\(([^\s)]+\.md) "([^"]+)"\)/g
-const LINK = /\[[^\]]+\]\(([^\s)]+\.md)(?: "[^"]*")?\)/g
-const MIN_QUOTE = 20
-const PLAYBOOK_SECTIONS = [
-  '## When to use',
-  '## Investigate and establish evidence',
-  '## Design and implement',
-  '## Verify behavior and challenge findings',
-  '## Acceptance evidence',
-  '## References',
+const catalog = [
+  '# Official Vitest documentation index',
+  '',
+  `This index covers the published Guide, API, and Config pages in [Vitest ${sources.ref}](${sources.repo}/tree/${head}/docs).`,
+  'The published links track the current release. Use the pinned source above or the docs for your installed major when behavior differs.',
+  'Regenerate this index with the repository build script.',
 ]
+for (const { heading, pages } of groups.values()) {
+  catalog.push('', `## ${heading}`, '', ...pages.map(path => {
+    const label = basename(path) === 'index.md' ? `${heading} overview` : basename(path, '.md')
+    return `- [${label}](${sources.site}${pagePath(path)})`
+  }))
+}
+const rendered = `${catalog.join('\n')}\n`
+if (!check) writeFileSync(indexPath, rendered)
+if (readFileSync(indexPath, 'utf8') !== rendered) throw new Error('Regenerate references/api/official-docs.md')
 
-const excerptTextCache = new Map()
-function excerptText(path) {
-  if (!excerptTextCache.has(path)) {
-    const [, ...segments] = readFileSync(path, 'utf8').split(/^(?=<!-- Source: )/m)
-    excerptTextCache.set(path, segments.map(seg => seg.split('\n').slice(1).join('\n')).join('\n'))
-  }
-  return excerptTextCache.get(path)
+const skillText = readFileSync(skillPath, 'utf8')
+const body = skillText.match(/^---\r?\n[\s\S]+?\r?\n---\r?\n([\s\S]*)$/)?.[1]
+if (!body) throw new Error('SKILL.md needs frontmatter followed by instructions')
+if (!skillText.includes(`vitest-docs-ref: "${sources.ref}"`)) throw new Error('Update SKILL.md to the pinned Vitest release')
+if (skillText.split('\n').length > 500) throw new Error('Keep SKILL.md under 500 lines')
+
+function* nodes(node) {
+  yield node
+  for (const child of node.children ?? []) yield* nodes(child)
 }
 
-function checkLine(file, lineNo, line, report) {
-  const where = `${relative(skillDir, file)}:${lineNo}`
-  let rest = line
-  let cited = 0
-  for (const [whole, target, quote] of line.matchAll(CITATION)) {
-    const path = resolve(dirname(file), target)
-    rest = rest.replace(whole, '')
-    if (!expected.has(path)) { report(`${where}: citation target is not a reference file: ${target}`); continue }
-    if (quote.length < MIN_QUOTE) report(`${where}: citation quote shorter than ${MIN_QUOTE} characters: "${quote}"`)
-    if (!excerptText(path).includes(quote)) report(`${where}: quote not found verbatim in ${target}: "${quote}"`)
-    cited++
-  }
-  for (const [, target] of rest.matchAll(LINK)) {
-    if (!existsSync(resolve(dirname(file), target))) report(`${where}: link target missing: ${target}`)
-  }
-  for (const [, code] of rest.replace(LINK, '').matchAll(/`([^`]+)`/g)) {
-    if (!corpus.includes(code)) report(`${where}: \`${code}\` does not appear in the Vitest docs`)
-  }
-  return { cited, hasCode: /`/.test(rest.replace(LINK, '')) }
-}
-
-function linkedFiles(file) {
-  return [...readFileSync(file, 'utf8').matchAll(LINK)].map(([, target]) => resolve(dirname(file), target))
-}
-
-const playbooks = existsSync(playbookDir) ? readdirSync(playbookDir).filter(f => f.endsWith('.md')).map(f => join(playbookDir, f)) : []
-if (!playbooks.length) problems.push('no playbooks found')
-const covered = new Set()
-
-for (const file of playbooks) {
-  const report = msg => problems.push(msg)
-  const lines = readFileSync(file, 'utf8').split('\n')
-  const name = relative(skillDir, file)
-  if (!/^# \S/.test(lines[0])) report(`${name}:1: first line must be the H1 title`)
-  const sections = []
-  const lastNumber = new Map()
-  lines.slice(1).forEach((line, i) => {
-    const lineNo = i + 2
-    if (!line.trim()) return
-    if (/^#{1,6} /.test(line)) {
-      if (!/^## /.test(line)) report(`${name}:${lineNo}: only ## headings are allowed after the H1`)
-      sections.push(line)
-      return
+const references = readdirSync(join(skill, 'references'), { recursive: true, withFileTypes: true })
+  .filter(entry => entry.isFile() && entry.name.endsWith('.md'))
+  .map(entry => join(entry.parentPath, entry.name))
+  .sort()
+const problems = []
+const directRoutes = new Set()
+const examples = []
+for (const file of [skillPath, ...references]) {
+  const name = relative(skill, file)
+  let sourcesFound = 0
+  for (const node of nodes(fromMarkdown(file === skillPath ? body : readFileSync(file, 'utf8')))) {
+    if (node.type === 'link' || node.type === 'definition') {
+      const location = `${name}:${node.position.start.line}`
+      if (node.url.startsWith(`${sources.site}/`)) {
+        sourcesFound++
+        const url = new URL(node.url)
+        if (!officialPaths.has(normalizedPath(url.pathname))) problems.push(`${location}: ${url.pathname} is absent from ${sources.ref}`)
+      }
+      else if (!node.url.startsWith('#') && !/^[a-z][\w+.-]*:/i.test(node.url)) {
+        const path = resolve(dirname(file), decodeURIComponent(node.url.split(/[?#]/)[0]))
+        if (!path.startsWith(`${skill}${sep}`) || !existsSync(path)) {
+          problems.push(`${location}: missing or external local link ${node.url}`)
+        }
+        if (file === skillPath) directRoutes.add(path)
+      }
     }
-    const item = line.match(/^(?: {3})?(?:- |(?<number>\d+)\. )(?<content>.+)$/)
-    if (!item) return report(`${name}:${lineNo}: only headings, single-line list items, and blank lines are allowed`)
-    const { number, content } = item.groups
-    if (number) {
-      const expectedNumber = (lastNumber.get(sections.length) ?? 0) + 1
-      if (Number(number) !== expectedNumber) report(`${name}:${lineNo}: numbered item is ${number}, expected ${expectedNumber}`)
-      lastNumber.set(sections.length, Number(number))
+    if (node.type !== 'code' || node.lang === 'text' || node.lang === 'mermaid') continue
+    const kind = node.meta?.match(/^example=(node|browser|bench)$/)?.[1]
+    if (node.lang !== 'ts' || !kind || !node.value.trim()) {
+      problems.push(`${name}:${node.position.start.line}: tag complete TypeScript examples with example=node, example=browser, or example=bench`)
+      continue
     }
-    const section = sections.at(-1)
-    if (section === '## References') {
-      if (!/^\[[^\]]+\]\(\.\.\/references\/[^\s)]+\.md\)$/.test(content)) report(`${name}:${lineNo}: References items must be a single link to a reference file`)
-      checkLine(file, lineNo, content, report)
-      return
+    examples.push({ file: name, line: node.position.start.line, kind, code: node.value })
+  }
+  if (file !== skillPath && !sourcesFound) problems.push(`${name}: needs an official Vitest source link`)
+}
+for (const file of references) {
+  if (!directRoutes.has(file)) problems.push(`${relative(skill, file)}: missing direct route from SKILL.md`)
+}
+if (!examples.some(example => example.kind === 'node') || !examples.some(example => example.kind === 'browser')) {
+  problems.push('Need executable examples for both Node and Browser Mode')
+}
+if (problems.length) throw new Error(problems.join('\n'))
+console.log(`Validated ${references.length} direct reference routes and ${docPages.length} indexed official pages`)
+
+if (check) {
+  const scratch = mkdtempSync(join(root, '.vitest-skill-'))
+  try {
+    const expectedRuns = new Set()
+    for (const { file, line, kind, code } of examples) {
+      const id = file.slice('references/'.length, -'.md'.length).replaceAll(sep, '-')
+      const suffix = kind === 'bench' ? 'bench.ts' : `${kind}.test.ts`
+      const filename = `${id}-${line}.${suffix}`
+      expectedRuns.add(filename)
+      writeFileSync(join(scratch, filename), `${code}\n`)
     }
-    const { cited, hasCode } = checkLine(file, lineNo, content, report)
-    if (cited) return
-    const marker = section === '## When to use' ? 'When ' : 'Process: '
-    if (!content.startsWith(marker)) report(`${name}:${lineNo}: uncited step must start with "${marker}" or cite the docs`)
-    else if (hasCode) report(`${name}:${lineNo}: uncited step names a Vitest identifier; cite the docs for it`)
-  })
-  if (!lines.some(line => /^\d+\. Process: Delegate /.test(line))) report(`${name}: needs a "Process: Delegate ..." step naming the work to hand to a subagent`)
-  if (sections.join('\n') !== PLAYBOOK_SECTIONS.join('\n')) report(`${name}: sections must be exactly, in order: ${PLAYBOOK_SECTIONS.join(' / ')}`)
-  for (const path of linkedFiles(file)) if (expected.has(path)) covered.add(path)
-}
+    writeFileSync(join(scratch, 'tsconfig.json'), JSON.stringify({
+      compilerOptions: {
+        target: 'ES2022',
+        lib: ['ESNext', 'DOM', 'DOM.Iterable'],
+        module: 'ESNext',
+        moduleResolution: 'Bundler',
+        types: ['node'],
+        strict: true,
+        skipLibCheck: true,
+        noEmit: true,
+      },
+      include: ['./*.ts'],
+    }))
+    writeFileSync(join(scratch, 'vitest.config.mts'), `
+import { defineConfig } from 'vitest/config'
+import { playwright } from '@vitest/browser-playwright'
 
-for (const path of expected.keys()) {
-  if (!covered.has(path)) problems.push(`orphaned reference (no playbook links it): ${relative(skillDir, path)}`)
-}
-
-const skillLines = readFileSync(skillPath, 'utf8').split('\n')
-let inFence = false
-skillLines.forEach((line, i) => {
-  if (line.startsWith('```')) { inFence = !inFence; return }
-  if (!inFence) checkLine(skillPath, i + 1, line, msg => problems.push(msg))
+export default defineConfig({
+  test: {
+    allowOnly: false,
+    passWithNoTests: false,
+    projects: [
+      { test: { name: 'node', include: ['*.node.test.ts'], benchmark: { enabled: true } } },
+      { test: {
+        name: 'browser',
+        include: ['*.browser.test.ts'],
+        browser: { enabled: true, provider: playwright(), headless: true, instances: [{ browser: 'chromium' }] },
+      } },
+    ],
+  },
 })
-const skillLinks = new Set(linkedFiles(skillPath))
-for (const file of playbooks) {
-  if (!skillLinks.has(file)) problems.push(`SKILL.md never links playbook: ${relative(skillDir, file)}`)
+`)
+    const run = (bin, ...args) => execFileSync(process.execPath, [join(root, 'node_modules', bin), ...args], {
+      cwd: scratch,
+      stdio: 'inherit',
+    })
+    run('typescript/bin/tsc', '--project', 'tsconfig.json')
+    run('vitest/vitest.mjs', 'run', '--config', 'vitest.config.mts',
+      '--reporter=default', '--reporter=json', '--outputFile.json=results.json')
+    const { testResults } = JSON.parse(readFileSync(join(scratch, 'results.json'), 'utf8'))
+    for (const result of testResults) {
+      if (result.assertionResults.some(test => test.status === 'passed')) expectedRuns.delete(basename(result.name))
+    }
+    if (expectedRuns.size) throw new Error(`Examples without a passing test: ${[...expectedRuns].join(', ')}`)
+    console.log(`Type-checked and ran all ${examples.length} local TypeScript examples`)
+  }
+  finally {
+    rmSync(scratch, { recursive: true, force: true })
+  }
 }
-
-if (problems.length) fail(problems.join('\n'))
-console.log(`${check ? 'verified' : 'wrote'} ${expected.size} reference files and ${playbooks.length} playbooks against ${sources.ref} (${sources.commit})`)

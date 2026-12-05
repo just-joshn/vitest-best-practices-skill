@@ -1,92 +1,22 @@
-<!-- Verbatim excerpts from the official Vitest documentation, v5.1.1 (https://github.com/vitest-dev/vitest/tree/161e25f663a838f6a30890f8a6827ff83ff1b3c7/docs).
-     Only this comment, the H1, the table of contents, and the "Source:" comments are generated. Every other line is copied from the docs.
-     Root-relative links (e.g. /api/vi) resolve against https://vitest.dev. Do not edit. Regenerate with scripts/build.mjs. -->
+# Database boundaries
 
-# Database Transaction per Test
+Separate pure mapping and validation tests from database integration tests. For integration, provision a dedicated disposable test database, apply the same schema setup as the application, seed only the records needed by each case, and verify persisted results and failure paths. Isolate concurrent tests and clean up in `finally` or fixtures; never point destructive cleanup at a shared or production database.
 
-## Table of Contents
+Vitest provides lifecycle hooks and fixtures, not a database or a transaction-isolation guarantee. Connection, transaction, migration and server behavior require the database driver's own documentation and a real integration environment.
 
-1. Database Transaction per Test (guide/recipes/db-transaction.md)
-   - Pattern
-   - How it works
-   - One connection per worker
-   - See also
+## Test plan
 
-<!-- Source: https://vitest.dev/guide/recipes/db-transaction | docs/guide/recipes/db-transaction.md -->
+| Concern | Seed and action | Evidence |
+| --- | --- | --- |
+| Mapping and validation | Synthetic records, missing fields and boundary values | Correct domain result or validation error without a database |
+| CRUD and constraints | Insert, read, update, delete; attempt a duplicate or invalid relationship | Persisted values and expected constraint failure |
+| Transaction | Write multiple records, then force a failure | No partial commit when rollback is expected |
+| Query behavior | Seed matching and nonmatching rows, including ordering ties | Correct filtering, ordering and pagination |
+| Concurrency | Independent connections update the same record | Documented conflict or isolation behavior, without lost data |
+| Migration | Create an older disposable schema, migrate, then query representative data | Schema and data are usable after migration |
 
-# Database Transaction per Test
+Choose an isolated database or schema per test or worker, apply migrations, seed only known records, and close connections and clean up in a failure-safe teardown. Transactions are useful for isolation only when every relevant operation participates; background jobs and separate connections can escape a rollback. Guard cleanup by validating the target is a disposable test resource, never by assuming the connection string is safe.
 
-Integration tests that touch a real database need to start from a clean state. Truncating tables between every test is slow, so the conventional workaround is to wrap each test in a transaction that's rolled back when it finishes. Nothing ever commits, and there's no per-test cleanup to write.
+Use the real target database engine for constraint, migration, transaction and concurrency checks. If a test leaks data, inspect connection ownership and transaction boundaries before expanding cleanup. Keep sanitized schema version, record IDs and error codes for diagnostics.
 
-Vitest exposes this through [`aroundEach`](/api/hooks#aroundeach) <Version>4.1.0</Version> and a [scoped fixture](/guide/test-context#fixture-scopes) <Version>3.2.0</Version>.
-
-## Pattern
-
-```ts
-import { test as baseTest } from 'vitest'
-import { createTestDatabase } from './db.ts'
-
-export const test = baseTest
-  .extend('db', { scope: 'file' }, async ({}, { onCleanup }) => {
-    const db = await createTestDatabase()
-    onCleanup(() => db.close())
-    return db
-  })
-
-test.aroundEach(async (runTest, { db }) => {
-  await db.transaction(runTest)
-})
-
-test('insert user', async ({ db }) => {
-  await db.insert({ name: 'Alice' })
-  // rolled back automatically when the test ends
-})
-```
-
-## How it works
-
-The `db` fixture is created once per file via `scope: 'file'`, so connection setup happens once instead of on every test, and `onCleanup` closes the connection when the file is done. `aroundEach` wraps every test in `db.transaction(runTest)`, and anything the test writes gets rolled back when `runTest` resolves. The test receives the same `db` instance through its context, with no awareness that it's running inside a transaction.
-
-This works as long as your database driver supports nested transactions or savepoints, which covers most modern databases. The same `aroundEach` hook can also wrap an [`AsyncLocalStorage`](https://nodejs.org/api/async_context.html#class-asynclocalstorage) context if you want to propagate things like tenant or trace IDs through the test alongside the transaction.
-
-## One connection per worker
-
-If the suite has many files, paying for a fresh database connection on every file adds up. Switching the fixture to `scope: 'worker'` and turning off isolation lets multiple files share a single connection per worker process:
-
-```ts [vitest.config.ts]
-import { defineConfig } from 'vitest/config'
-
-export default defineConfig({
-  test: {
-    isolate: false,
-  },
-})
-```
-
-```ts
-import { test as baseTest } from 'vitest'
-import { createTestDatabase } from './db.ts'
-
-export const test = baseTest
-  .extend('db', { scope: 'worker' }, async ({}, { onCleanup }) => {
-    const db = await createTestDatabase()
-    onCleanup(() => db.close())
-    return db
-  })
-
-test.aroundEach(async (runTest, { db }) => {
-  await db.transaction(runTest)
-})
-```
-
-By default, every test file runs in its own worker, so `scope: 'file'` and `scope: 'worker'` behave identically. With `isolate: false`, Vitest reuses workers across files (capped by [`maxWorkers`](/config/maxworkers)), so a worker-scoped fixture is created once per worker instead of once per file. For a suite of 200 files running on 8 workers, that's 8 connections instead of 200.
-
-Reusing workers isn't a free optimization. With isolation off, files share module instances inside the worker, and tests that mutate top-level state (counters, caches, monkey-patched globals) can leak that state to whichever file runs next in the same worker. The per-test rollback handles data isolation in the database. It can't protect module state in the worker. Read the trade-offs in the [Per-File Isolation Settings](/guide/recipes/disable-isolation) recipe before turning isolation off suite-wide.
-
-[`vmThreads` and `vmForks`](/config/pool) always run isolated regardless of the `isolate` flag, so worker-scoped fixtures fall back to per-file behavior in those pools.
-
-## See also
-
-- [`aroundEach` and `aroundAll`](/api/hooks#aroundeach)
-- [Fixture scopes](/guide/test-context#fixture-scopes)
-- [Builder pattern](/guide/test-context#builder-pattern)
+Sources: [hooks](https://vitest.dev/api/hooks), [fixture setup and cleanup](https://vitest.dev/guide/test-context#setup-and-cleanup-with-oncleanup).
